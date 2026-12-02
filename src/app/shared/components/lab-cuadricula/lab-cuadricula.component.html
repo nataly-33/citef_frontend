@@ -62,10 +62,11 @@
                 [class.pc-mant]="pc.estado_actual === 'EN_MANTENIMIENTO' && !pc.maquina_docente"
                 [class.pc-docente]="pc.maquina_docente"
                 [class.workstation-selected]="pcSeleccionada?.id_computadora === pc.id_computadora"
-                [attr.draggable]="modo === 'editor' ? 'true' : null"
+                [class.pc-locked]="modo === 'editor' && (pc.estado_actual === 'OCUPADA' || pc.estado_actual === 'OCUPADO')"
+                [attr.draggable]="modo === 'editor' && pc.estado_actual !== 'OCUPADA' && pc.estado_actual !== 'OCUPADO' ? 'true' : 'false'"
                 (dragstart)="onDragStart($event, pc)"
                 (click)="onCardClick(pc)"
-                [title]="modo === 'editor' ? 'Fila ' + fila + ', Columna ' + col + ' - Clic para reubicar' : pc.codigo_equipo + ' (' + pc.estado_actual + ')'"
+                [title]="modo === 'editor' ? ((pc.estado_actual === 'OCUPADA' || pc.estado_actual === 'OCUPADO') ? pc.codigo_equipo + ' (OCUPADA - No se puede mover)' : 'Fila ' + fila + ', Columna ' + col + ' - Arrastrar o clic para reubicar') : pc.codigo_equipo + ' (' + pc.estado_actual + ')'"
               >
                 <!-- ================= MODO EDITOR ================= -->
                 @if (modo === 'editor') {

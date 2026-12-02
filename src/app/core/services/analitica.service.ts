@@ -2,7 +2,59 @@ import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
+
+interface BackendKpisDashboard {
+  tasa_global_ocupacion: number;
+  total_computadoras_activas: number;
+  total_computadoras_ocupadas: number;
+  total_horas_catedra_dictadas: number;
+  total_evaluaciones_prioritarias: number;
+  tiempo_promedio_permanencia_min: number;
+  salud_parque_rams: {
+    operativas: number;
+    en_mantenimiento: number;
+    tasa_disponibilidad: number;
+  };
+  efectividad_mitigacion_algoritmica: {
+    conflictos_prevenidos: number;
+  };
+}
+
+interface BackendGraficosDashboard {
+  distribucion_carreras_donut: Array<{
+    codigo: string;
+    carrera: string;
+    total_estudiantes: number;
+    porcentaje: number;
+  }>;
+  aforo_ocupacion_por_sala_barras: Array<{
+    codigo_sala: string;
+    nombre_sala: string;
+    aforo_total: number;
+    ocupacion_actual: number;
+    tasa_ocupacion: number;
+  }>;
+  afluencia_dias_semana_barras: Array<{
+    dia_codigo: number;
+    dia_nombre: string;
+    afluencia_alumnos: number;
+    porcentaje_semanal: number;
+  }>;
+  demanda_horaria_lineas: Array<{
+    hora: number;
+    franja: string;
+    alumnos_promedio: number;
+    capacidad_promedio: number;
+  }>;
+  matriz_calor_heatmap: Array<{
+    dia_codigo: number;
+    dia_nombre: string;
+    franja_codigo: number;
+    franja: string;
+    densidad_porcentaje: number;
+  }>;
+}
 
 export interface KpisDashboard {
   tasa_ocupacion_global: number;
@@ -22,7 +74,7 @@ export interface KpisDashboard {
 export interface CarreraDemanda {
   carrera: string;
   codigo: string;
-  total_horas: number;
+  total_estudiantes: number;
   porcentaje: number;
   color: string;
 }
@@ -159,7 +211,22 @@ export class AnaliticaService {
       });
     }
 
-    return this.http.get<KpisDashboard>(`${this.baseUrl}/dashboard/kpis`, { params }).pipe(
+    return this.http.get<BackendKpisDashboard>(`${this.baseUrl}/dashboard/kpis`, { params }).pipe(
+      map((data) => ({
+        tasa_ocupacion_global: data.tasa_global_ocupacion,
+        capacidad_total_puestos: data.total_computadoras_activas,
+        puestos_ocupados_actual: data.total_computadoras_ocupadas,
+        total_horas_catedra: data.total_horas_catedra_dictadas,
+        evaluaciones_prioritarias: data.total_evaluaciones_prioritarias,
+        tiempo_permanencia_promedio_min: data.tiempo_promedio_permanencia_min,
+        salud_parque_rams: {
+          operativas: data.salud_parque_rams.operativas,
+          taller: data.salud_parque_rams.en_mantenimiento,
+          porcentaje_salud: data.salud_parque_rams.tasa_disponibilidad,
+        },
+        mitigacion_conflictos_conteo:
+          data.efectividad_mitigacion_algoritmica.conflictos_prevenidos,
+      })),
       catchError(() => {
         return of(this.getMockKpis());
       })
@@ -176,7 +243,62 @@ export class AnaliticaService {
       });
     }
 
-    return this.http.get<GraficosDashboard>(`${this.baseUrl}/dashboard/graficos`, { params }).pipe(
+    return this.http.get<BackendGraficosDashboard>(`${this.baseUrl}/dashboard/graficos`, { params }).pipe(
+      map((data) => {
+        const colores = ['#002855', '#A81124', '#d97706', '#15803d', '#0284c7'];
+        const capacidadPorHora = new Map(
+          data.demanda_horaria_lineas.map((item) => [item.hora, item.capacidad_promedio])
+        );
+        const dias = new Map<number, HeatmapDiaFila>();
+
+        for (const celda of data.matriz_calor_heatmap) {
+          let fila = dias.get(celda.dia_codigo);
+          if (!fila) {
+            fila = { dia: celda.dia_nombre, horas: [] };
+            dias.set(celda.dia_codigo, fila);
+          }
+
+          const capacidad = capacidadPorHora.get(celda.franja_codigo) ?? 0;
+          fila.horas.push({
+            hora: celda.franja.split(' - ')[0],
+            valor: Math.round((celda.densidad_porcentaje / 100) * capacidad),
+            saturacion_pct: celda.densidad_porcentaje,
+          });
+        }
+
+        return {
+          distribucion_carreras: data.distribucion_carreras_donut.map((item, index) => ({
+            carrera: item.carrera,
+            codigo: item.codigo,
+            total_estudiantes: item.total_estudiantes,
+            porcentaje: item.porcentaje,
+            color: colores[index % colores.length],
+          })),
+          aforo_vs_ocupacion_salas: data.aforo_ocupacion_por_sala_barras.map((item) => ({
+            sala: item.nombre_sala,
+            codigo_sala: item.codigo_sala,
+            aforo: item.aforo_total,
+            ocupacion_media: item.ocupacion_actual,
+            porcentaje: item.tasa_ocupacion,
+          })),
+          afluencia_dias_semana: data.afluencia_dias_semana_barras.map((item) => ({
+            dia: item.dia_nombre,
+            total_estudiantes: item.afluencia_alumnos,
+            porcentaje: item.porcentaje_semanal,
+          })),
+          demanda_horaria: data.demanda_horaria_lineas.map((item) => ({
+            hora: item.franja.split(' - ')[0],
+            afluencia_media: item.alumnos_promedio,
+            capacidad_media: item.capacidad_promedio,
+          })),
+          heatmap_densidad: [...dias.entries()]
+            .sort(([diaA], [diaB]) => diaA - diaB)
+            .map(([, fila]) => ({
+              ...fila,
+              horas: fila.horas.sort((horaA, horaB) => horaA.hora.localeCompare(horaB.hora)),
+            })),
+        };
+      }),
       catchError(() => {
         return of(this.getMockGraficos());
       })
@@ -414,11 +536,11 @@ export class AnaliticaService {
   private getMockGraficos(): GraficosDashboard {
     return {
       distribucion_carreras: [
-        { carrera: 'Ingeniería Comercial', codigo: 'ING-COM', total_horas: 380, porcentaje: 29.6, color: '#002855' },
-        { carrera: 'Contaduría Pública', codigo: 'CON-PUB', total_horas: 320, porcentaje: 24.9, color: '#A81124' },
-        { carrera: 'Administración de Empresas', codigo: 'ADM-EMP', total_horas: 260, porcentaje: 20.2, color: '#d97706' },
-        { carrera: 'Ingeniería Financiera', codigo: 'ING-FIN', total_horas: 195, porcentaje: 15.2, color: '#15803d' },
-        { carrera: 'Economía', codigo: 'ECO-FAC', total_horas: 129, porcentaje: 10.1, color: '#0284c7' },
+        { carrera: 'Ingeniería Comercial', codigo: 'ING-COM', total_estudiantes: 380, porcentaje: 29.6, color: '#002855' },
+        { carrera: 'Contaduría Pública', codigo: 'CON-PUB', total_estudiantes: 320, porcentaje: 24.9, color: '#A81124' },
+        { carrera: 'Administración de Empresas', codigo: 'ADM-EMP', total_estudiantes: 260, porcentaje: 20.2, color: '#d97706' },
+        { carrera: 'Ingeniería Financiera', codigo: 'ING-FIN', total_estudiantes: 195, porcentaje: 15.2, color: '#15803d' },
+        { carrera: 'Economía', codigo: 'ECO-FAC', total_estudiantes: 129, porcentaje: 10.1, color: '#0284c7' },
       ],
       aforo_vs_ocupacion_salas: [
         { sala: 'Laboratorio 01', codigo_sala: 'LAB-01', aforo: 35, ocupacion_media: 31, porcentaje: 88.6 },

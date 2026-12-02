@@ -43,7 +43,6 @@
   <div class="filter-card">
     <div class="filter-row">
       <div class="filter-col col-search">
-        <label for="filtroBusqueda">Búsqueda Textual:</label>
         <div class="input-with-icon">
           <i class="bi bi-search"></i>
           <input
@@ -60,7 +59,6 @@
 </div>
 
       <div class="filter-col">
-        <label for="filtroSala">Laboratorio:</label>
         <select id="filtroSala" class="citef-select" [(ngModel)]="filtroSala">
           <option [ngValue]="null">Todos los laboratorios</option>
           @for (s of salas(); track s.id_sala) {
@@ -71,24 +69,22 @@
 </div>
 
       <div class="filter-col">
-        <label for="filtroGravedad">Gravedad:</label>
         <select id="filtroGravedad" class="citef-select" [(ngModel)]="filtroGravedad">
           <option value="TODOS">Todas las gravedades</option>
-          <option value="BAJA">Baja (Periférico / Leve)</option>
-          <option value="MEDIA">Media (Software / Red)</option>
-          <option value="CRITICA">Crítica (Hardware Inoperativo)</option>
+          <option value="BAJA">Baja</option>
+          <option value="MEDIA">Media</option>
+          <option value="CRITICA">Crítica</option>
         </select>
   
 </div>
 
       <div class="filter-col">
-        <label for="filtroEstado">Estado Soporte:</label>
         <select id="filtroEstado" class="citef-select" [(ngModel)]="filtroEstado">
           <option value="TODOS">Todos los estados</option>
           <option value="PENDIENTE_REVISION">Pendiente de Revisión</option>
-          <option value="EN_TALLER">En Taller de Soporte</option>
-          <option value="REPARADO">Reparado / Operativo</option>
-          <option value="DESCARTADO">Descartado / Baja</option>
+          <option value="EN_TALLER">En Taller</option>
+          <option value="REPARADO">Reparado</option>
+          <option value="DESCARTADO">Descartado</option>
         </select>
   
 </div>
@@ -294,7 +290,7 @@
     <div class="modal-backdrop">
       <div class="modal-window modal-lg">
         <div class="modal-header">
-          <h2><i class="bi bi-exclamation-triangle-fill text-danger"></i> Reportar Avería Técnica (CU22)</h2>
+          <h2><i class="bi bi-exclamation-triangle-fill text-danger"></i> Reportar Avería Técnica</h2>
           <button class="btn-close-modal" (click)="cerrarModalReportar()" title="Cerrar">
             <i class="bi bi-x-lg"></i>
           </button>

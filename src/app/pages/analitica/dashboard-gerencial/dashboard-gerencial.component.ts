@@ -19,7 +19,7 @@ export interface SvgDonutSegment {
   carrera: string;
   codigo: string;
   porcentaje: number;
-  total_horas: number;
+  total_estudiantes: number;
   color: string;
   strokeDasharray: string;
   strokeDashoffset: number;
@@ -96,7 +96,7 @@ export class DashboardGerencialComponent implements OnInit {
         carrera: item.carrera,
         codigo: item.codigo,
         porcentaje: item.porcentaje,
-        total_horas: item.total_horas,
+        total_estudiantes: item.total_estudiantes,
         color: item.color || '#002855',
         strokeDasharray: `${length.toFixed(2)} ${(C - length).toFixed(2)}`,
         strokeDashoffset: -currentOffset,
@@ -172,8 +172,8 @@ export class DashboardGerencialComponent implements OnInit {
   cargarDashboard(): void {
     this.cargando.set(true);
     const filtros: any = {};
-    if (this.filtroFechaDesde()) filtros.fecha_desde = this.filtroFechaDesde();
-    if (this.filtroFechaHasta()) filtros.fecha_hasta = this.filtroFechaHasta();
+    if (this.filtroFechaDesde()) filtros.fecha_inicio = this.filtroFechaDesde();
+    if (this.filtroFechaHasta()) filtros.fecha_fin = this.filtroFechaHasta();
     if (this.filtroSalaId()) filtros.id_sala = this.filtroSalaId();
     if (this.filtroCarreraId()) filtros.id_carrera = this.filtroCarreraId();
 

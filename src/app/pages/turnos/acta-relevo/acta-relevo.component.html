@@ -3,11 +3,8 @@
   <div class="page-header">
     <div class="header-left">
       <h1>
-        <i class="bi bi-file-earmark-check"></i> Historial de Actas de Relevo (Handover)
+        <i class="bi bi-file-earmark-check"></i> Actas de Relevo
       </h1>
-      <p class="subtitle">
-        Formalización inalterable de traspaso de guardias y suscripción digital de conformidad (CU21)
-      </p>
     </div>
     <div class="header-right">
       <button class="citef-btn citef-btn-primary" (click)="abrirModalCrear()" title="Emitir acta de relevo">
@@ -39,12 +36,8 @@
 
   <!-- BARRA DE FILTROS (REGLA 7) -->
   <div class="filter-card">
-    <div class="filter-header">
-      <span class="filter-title"><i class="bi bi-funnel"></i> Filtros de Búsqueda de Actas</span>
-    </div>
     <div class="filter-row">
       <div class="filter-col col-search">
-        <label for="filtroBusqueda">Búsqueda Rápida:</label>
         <div class="input-with-icon">
           <i class="bi bi-search"></i>
           <input
@@ -59,7 +52,6 @@
       </div>
 
       <div class="filter-col">
-        <label for="filtroSala">Laboratorio:</label>
         <select id="filtroSala" class="citef-select" [(ngModel)]="filtroSala">
           <option [ngValue]="null">Todos los laboratorios</option>
           @for (s of salas(); track s.id_sala) {
@@ -69,11 +61,11 @@
       </div>
 
       <div class="filter-col">
-        <label for="filtroFecha">Fecha de Relevo:</label>
         <input
           id="filtroFecha"
           type="date"
           class="citef-input"
+          title="Filtrar por fecha"
           [(ngModel)]="filtroFecha"
         />
       </div>
@@ -98,8 +90,7 @@
 
   <!-- TABLA CON APP-TABLE-CARD -->
   <app-table-card
-    title="Registro Oficial de Actas de Handover"
-    subtitle="Documentos digitales suscritos entre auxiliares para deslinde y traspaso de responsabilidad"
+    title="Actas de Relevo"
     [hasActions]="false"
   >
     <div class="citef-table-container">
@@ -344,7 +335,7 @@
     <div class="modal-backdrop">
       <div class="modal-window">
         <div class="modal-header">
-          <h2><i class="bi bi-pen-fill"></i> Suscripción Digital de Conformidad (CU21)</h2>
+          <h2><i class="bi bi-pen-fill"></i> Firmar Acta de Relevo</h2>
           <button class="btn-close-modal" (click)="cerrarModalFirma()" title="Cerrar">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -356,11 +347,6 @@
             tipo="danger"
             (cerrar)="modalAlertFirma.set(null)"
           ></app-modal-alert>
-
-          <p class="modal-instructions">
-            Al suscribir esta acta, usted asume la responsabilidad operativa del laboratorio indicado.
-            Verifique el estado físico y declare si encuentra discrepancias.
-          </p>
 
           <div class="form-group">
             <label class="field-label required">Dictamen de Recepción:</label>
@@ -415,7 +401,7 @@
     <div class="modal-backdrop">
       <div class="modal-window">
         <div class="modal-header">
-          <h2><i class="bi bi-file-earmark-plus"></i> Emitir Acta Oficial de Relevo (Handover)</h2>
+          <h2><i class="bi bi-file-earmark-plus"></i> Emitir Acta de Relevo</h2>
           <button class="btn-close-modal" (click)="cerrarModalCrear()" title="Cerrar">
             <i class="bi bi-x-lg"></i>
           </button>

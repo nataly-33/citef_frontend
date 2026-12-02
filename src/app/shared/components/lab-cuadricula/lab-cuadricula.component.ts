@@ -105,6 +105,13 @@ export class LabCuadriculaComponent implements OnInit, OnChanges {
   private actualizarMapaPcs(): void {
     this.pcMap.clear();
     for (const pc of this.computadoras || []) {
+      if (
+        pc.activo === false ||
+        Number(pc.posicion_fila) < 1 ||
+        Number(pc.posicion_columna) < 1
+      ) {
+        continue;
+      }
       this.pcMap.set(`${pc.posicion_fila}-${pc.posicion_columna}`, pc);
     }
   }
@@ -132,7 +139,14 @@ export class LabCuadriculaComponent implements OnInit, OnChanges {
 
   // --- Handlers para Drag & Drop (Modo Editor) ---
   onDragStart(event: DragEvent, pc: any): void {
-    if (this.modo !== 'editor') return;
+    if (
+      this.modo !== 'editor' ||
+      pc?.estado_actual === 'OCUPADA' ||
+      pc?.estado_actual === 'OCUPADO'
+    ) {
+      event.preventDefault();
+      return;
+    }
     event.dataTransfer?.setData('text/plain', JSON.stringify(pc));
     event.dataTransfer?.setData('application/json', JSON.stringify(pc));
     if (event.dataTransfer) {

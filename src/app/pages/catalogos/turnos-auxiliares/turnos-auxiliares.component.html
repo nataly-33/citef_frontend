@@ -2,9 +2,6 @@
 <div class="page-header">
   <div>
     <h2 class="page-title">Turnos de Auxiliares</h2>
-    <p class="page-subtitle">
-      Asignación semestral fija (6 meses) de franjas horarias a becarios auxiliares de sala
-    </p>
   </div>
 
   <div class="header-actions">
@@ -35,18 +32,16 @@
   <form (ngSubmit)="ejecutarBusqueda()" class="filter-form">
     <div class="filter-grid">
       <div class="filter-field">
-        <label class="filter-label">Semestre</label>
         <input
           type="text"
           class="citef-input"
           [(ngModel)]="filtroSemestre"
           name="filtroSemestre"
-          placeholder="Ej: 1-2026"
+          placeholder="Semestre (Ej: 1-2026)"
         />
       </div>
 
       <div class="filter-field">
-        <label class="filter-label">Auxiliar</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroUsuario"
@@ -60,13 +55,12 @@
       </div>
 
       <div class="filter-field">
-        <label class="filter-label">Estado</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroEstado"
           name="filtroEstado"
         >
-          <option value="TODOS">Todos</option>
+          <option value="TODOS">Todos los estados</option>
           <option value="ACTIVOS">Activos</option>
           <option value="INACTIVOS">Inactivos</option>
         </select>

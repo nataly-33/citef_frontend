@@ -23,11 +23,8 @@
   <div class="page-header no-print">
     <div class="header-left">
       <h1>
-        <i class="bi bi-speedometer"></i> Tablero Ejecutivo y Analítica Facultativa
+        <i class="bi bi-speedometer"></i> Tablero Ejecutivo
       </h1>
-      <p class="header-sub">
-        Consola de mando para Decanatura, Jefatura y Acreditación Universitaria FCEE - UAGRM
-      </p>
     </div>
     <div class="header-right">
       <button
@@ -172,13 +169,8 @@
         <div class="kpi-main-val">
           {{ kpis()?.total_horas_catedra || 0 }}<span class="kpi-unit">hrs</span>
         </div>
-        <div class="kpi-trend-info">
-          <i class="bi bi-clock-history"></i>
-          <span>Acumulado semestral en laboratorios CITEF</span>
-        </div>
         <div class="kpi-subline">
-          <span class="benchmark-label">Acreditación FCEE</span>
-          <span class="benchmark-value">100% Cobertura</span>
+          <span>Acumulado semestral</span>
         </div>
       </div>
     </div>
@@ -195,13 +187,8 @@
         <div class="kpi-main-val">
           {{ kpis()?.evaluaciones_prioritarias || 0 }}<span class="kpi-unit">sesiones</span>
         </div>
-        <div class="kpi-trend-info">
-          <i class="bi bi-award-fill"></i>
-          <span>Parciales y finales con prioridad académica</span>
-        </div>
         <div class="kpi-subline">
-          <span>Clases regularizadas</span>
-          <span class="status-pill status-optimal">Garantizadas</span>
+          <span>Parciales y finales</span>
         </div>
       </div>
     </div>
@@ -218,13 +205,8 @@
         <div class="kpi-main-val">
           {{ kpis()?.tiempo_permanencia_promedio_min || 0 }}<span class="kpi-unit">min</span>
         </div>
-        <div class="kpi-trend-info">
-          <i class="bi bi-person-walking"></i>
-          <span>Duración media por sesión de estudiante</span>
-        </div>
         <div class="kpi-subline">
-          <span>Rotación diaria de puestos</span>
-          <span class="benchmark-value">~3.2 turnos/pc</span>
+          <span>Media por sesión</span>
         </div>
       </div>
     </div>
@@ -266,13 +248,8 @@
         <div class="kpi-main-val">
           {{ kpis()?.mitigacion_conflictos_conteo || 0 }}<span class="kpi-unit">evitadas</span>
         </div>
-        <div class="kpi-trend-info">
-          <i class="bi bi-diagram-3-fill"></i>
-          <span>Colisiones insalvables neutralizadas</span>
-        </div>
         <div class="kpi-subline">
-          <span>Motor algorítmico</span>
-          <span class="status-pill status-optimal">Efectividad 100%</span>
+          <span>Colisiones resueltas</span>
         </div>
       </div>
     </div>
@@ -287,9 +264,8 @@
         <div class="chart-card-header">
           <div class="chart-title-block">
             <h2 class="chart-title">
-              <i class="bi bi-pie-chart"></i> Demanda Curricular por Carrera
+              <i class="bi bi-pie-chart"></i> Demanda por Carrera
             </h2>
-            <span class="chart-subtitle">Distribución porcentual de horas y utilización de cómputo</span>
           </div>
         </div>
 
@@ -315,7 +291,7 @@
                   [attr.stroke-dasharray]="seg.strokeDasharray"
                   [attr.stroke-dashoffset]="seg.strokeDashoffset"
                   class="donut-segment"
-                  (mousemove)="mostrarTooltip($event, seg.carrera, seg.porcentaje + '% de demanda', seg.total_horas + ' horas cátedra', seg.color)"
+                  (mousemove)="mostrarTooltip($event, seg.carrera, seg.porcentaje + '% de demanda', seg.total_estudiantes + ' estudiantes', seg.color)"
                   (mouseleave)="ocultarTooltip()"
                 />
               }
@@ -330,13 +306,13 @@
             @for (item of graficos()?.distribucion_carreras; track item.codigo) {
               <div
                 class="legend-row"
-                (mousemove)="mostrarTooltip($event, item.carrera, item.porcentaje + '% de demanda', item.total_horas + ' horas registradas', item.color)"
+                (mousemove)="mostrarTooltip($event, item.carrera, item.porcentaje + '% de demanda', item.total_estudiantes + ' estudiantes registrados', item.color)"
                 (mouseleave)="ocultarTooltip()"
               >
                 <span class="legend-bullet" [style.backgroundColor]="item.color"></span>
                 <span class="legend-label">{{ item.carrera }}</span>
                 <span class="legend-pct">{{ item.porcentaje }}%</span>
-                <span class="legend-hours">{{ item.total_horas }}h</span>
+                <span class="legend-hours">{{ item.total_estudiantes }}</span>
               </div>
             }
           </div>
@@ -348,9 +324,8 @@
         <div class="chart-card-header">
           <div class="chart-title-block">
             <h2 class="chart-title">
-              <i class="bi bi-bar-chart"></i> Capacidad Instalada vs Ocupación Media
+              <i class="bi bi-bar-chart"></i> Aforo vs Ocupación Media
             </h2>
-            <span class="chart-subtitle">Aforo físico total vs Puestos simultáneos ocupados</span>
           </div>
           <div class="chart-actions-legend">
             <span class="badge-legend">
@@ -436,9 +411,8 @@
         <div class="chart-card-header">
           <div class="chart-title-block">
             <h2 class="chart-title">
-              <i class="bi bi-graph-up"></i> Curva de Demanda Horaria Continua (07:00 a 22:00)
+              <i class="bi bi-graph-up"></i> Curva de Demanda Horaria (07:00 a 22:00)
             </h2>
-            <span class="chart-subtitle">Concurrencia promedio de estudiantes hora a hora con detección de horas pico</span>
           </div>
           <div class="chart-actions-legend">
             <span class="badge-legend">
@@ -504,7 +478,6 @@
             <h2 class="chart-title">
               <i class="bi bi-calendar3-range"></i> Afluencia Semanal
             </h2>
-            <span class="chart-subtitle">Volumen total de estudiantes atendidos</span>
           </div>
         </div>
 
@@ -536,11 +509,8 @@
         <div class="chart-card-header">
           <div class="chart-title-block">
             <h2 class="chart-title">
-              <i class="bi bi-grid-3x3"></i> Matriz de Densidad y Calor de Ocupación Horaria (Heatmap)
+              <i class="bi bi-grid-3x3"></i> Mapa de Calor de Ocupación (07:00 a 22:00)
             </h2>
-            <span class="chart-subtitle">
-              Saturación de laboratorio por intersección Día x Hora (07:00 a 22:00)
-            </span>
           </div>
           <!-- Escala visual de saturación -->
           <div class="heatmap-scale-legend">

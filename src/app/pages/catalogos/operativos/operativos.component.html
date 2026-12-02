@@ -2,9 +2,6 @@
 <div class="page-header">
   <div>
     <h2 class="page-title">Parámetros Operativos</h2>
-    <p class="page-subtitle">
-      Configuración de Franjas Horarias y Motivos de Uso Autorizados
-    </p>
   </div>
 
   <div class="header-actions">
@@ -73,13 +70,12 @@
     <form (ngSubmit)="ejecutarBusquedaHorarios()" class="filter-form">
       <div class="filter-grid">
         <div class="filter-field">
-          <label class="filter-label">Estado</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroEstadoHorario"
             name="filtroEstadoHorario"
           >
-            <option value="TODOS">Todos</option>
+            <option value="TODOS">Todos los estados</option>
             <option value="ACTIVOS">Activos</option>
             <option value="INACTIVOS">Inactivos</option>
           </select>
@@ -208,7 +204,6 @@
     <form (ngSubmit)="ejecutarBusquedaMotivos()" class="filter-form">
       <div class="filter-grid">
         <div class="filter-field-main">
-          <label class="filter-label">Búsqueda</label>
           <div class="search-input-wrapper">
             <i class="bi bi-search search-icon"></i>
             <input
@@ -222,7 +217,6 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">Tipo de Uso</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroTipoMotivo"
@@ -236,13 +230,12 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">Estado</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroEstadoMotivo"
             name="filtroEstadoMotivo"
           >
-            <option value="TODOS">Todos</option>
+            <option value="TODOS">Todos los estados</option>
             <option value="ACTIVOS">Activos</option>
             <option value="INACTIVOS">Inactivos</option>
           </select>

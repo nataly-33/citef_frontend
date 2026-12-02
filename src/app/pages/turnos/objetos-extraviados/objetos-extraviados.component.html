@@ -38,7 +38,6 @@
   <div class="filter-card">
     <div class="filter-row">
       <div class="filter-col col-search">
-        <label for="filtroBusqueda">Búsqueda Textual:</label>
         <div class="input-with-icon">
           <i class="bi bi-search"></i>
           <input
@@ -53,7 +52,6 @@
       </div>
 
       <div class="filter-col">
-        <label for="filtroSala">Laboratorio:</label>
         <select id="filtroSala" class="citef-select" [(ngModel)]="filtroSala">
           <option [ngValue]="null">Todos los laboratorios</option>
           @for (s of salas(); track s.id_sala) {
@@ -63,24 +61,22 @@
       </div>
 
       <div class="filter-col">
-        <label for="filtroCategoria">Categoría:</label>
         <select id="filtroCategoria" class="citef-select" [(ngModel)]="filtroCategoria">
           <option value="TODOS">Todas las categorías</option>
-          <option value="ELECTRONICA">Electrónica (Móviles, USB, Cables)</option>
-          <option value="DOCUMENTO">Documentos (C.I., Credenciales, Libretas)</option>
-          <option value="PRENDA">Prendas de Vestir / Accesorios</option>
-          <option value="MATERIAL_ESTUDIO">Material de Estudio / Libros</option>
-          <option value="OTRO">Otros Enseres</option>
+          <option value="ELECTRONICA">Electrónica</option>
+          <option value="DOCUMENTO">Documentos</option>
+          <option value="PRENDA">Prendas / Accesorios</option>
+          <option value="MATERIAL_ESTUDIO">Material de Estudio</option>
+          <option value="OTRO">Otros</option>
         </select>
       </div>
 
       <div class="filter-col">
-        <label for="filtroEstado">Estado de Custodia:</label>
         <select id="filtroEstado" class="citef-select" [(ngModel)]="filtroEstado">
           <option value="TODOS">Todos los estados</option>
-          <option value="BAJO_CUSTODIA">Bajo Custodia Preventiva</option>
-          <option value="DEVUELTO">Restituido / Devuelto</option>
-          <option value="DONADO_ARCHIVO">Donado / Archivo FCEE</option>
+          <option value="BAJO_CUSTODIA">Bajo Custodia</option>
+          <option value="DEVUELTO">Devuelto</option>
+          <option value="DONADO_ARCHIVO">Donado / Archivo</option>
         </select>
       </div>
 
@@ -241,7 +237,7 @@
     <div class="modal-backdrop">
       <div class="modal-window">
         <div class="modal-header">
-          <h2><i class="bi bi-box-seam-fill"></i> Registrar Objeto Olvidado (CU23)</h2>
+          <h2><i class="bi bi-box-seam-fill"></i> Registrar Objeto Olvidado</h2>
           <button class="btn-close-modal" (click)="cerrarModalRegistrar()" title="Cerrar">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -335,7 +331,7 @@
     <div class="modal-backdrop">
       <div class="modal-window">
         <div class="modal-header header-entrega">
-          <h2><i class="bi bi-person-check-fill"></i> Restitución Formal al Estudiante (CU23)</h2>
+          <h2><i class="bi bi-person-check-fill"></i> Registrar Entrega al Estudiante</h2>
           <button class="btn-close-modal" (click)="cerrarModalDevolver()" title="Cerrar">
             <i class="bi bi-x-lg"></i>
           </button>

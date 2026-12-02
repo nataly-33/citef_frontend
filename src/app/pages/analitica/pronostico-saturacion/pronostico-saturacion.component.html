@@ -3,11 +3,8 @@
   <div class="page-header">
     <div class="header-left">
       <h1>
-        <i class="bi bi-cpu"></i> Analítica Predictiva y Teoría de Colas (M/M/c)
+        <i class="bi bi-cpu"></i> Pronóstico de Saturación y Colas
       </h1>
-      <p class="header-sub">
-        Inferencia de demanda mediante Machine Learning (RandomForest) y simulación analítica Erlang-C para dimensionamiento de cómputo
-      </p>
     </div>
   </div>
 
@@ -26,13 +23,9 @@
   <div class="section-card">
     <div class="section-card-header">
       <div class="section-title-box">
-        <span class="section-tag-badge">CASO DE USO CU26</span>
         <h2 class="section-title">
-          <i class="bi bi-graph-up-arrow"></i> Curva Predictiva de Demanda Horaria (RandomForest)
+          <i class="bi bi-graph-up-arrow"></i> Demanda Horaria Estimada
         </h2>
-        <span class="section-subtitle">
-          Proyección estacional hora a hora vs aforo físico disponible con detección automática de congestión
-        </span>
       </div>
 
       <!-- Barra de controles compacta sin <label> -->
@@ -82,31 +75,28 @@
     <!-- TARJETAS DE SÍNTESIS PREDICTIVA -->
     <div class="predictive-metrics-grid">
       <div class="metric-card">
-        <span class="metric-lbl">Aforo Físico Instalado</span>
+        <span class="metric-lbl">Aforo Instalado</span>
         <div class="metric-val text-navy">
           {{ prediccion()?.aforo_total || 35 }} <span class="metric-unit">puestos</span>
         </div>
-        <span class="metric-desc">Capacidad nominal física del laboratorio</span>
       </div>
 
       <div class="metric-card">
-        <span class="metric-lbl">Hora Pico Estimada</span>
+        <span class="metric-lbl">Hora Pico</span>
         <div class="metric-val text-crimson">
           {{ prediccion()?.hora_pico || '10:00' }}
         </div>
-        <span class="metric-desc">Punto de mayor concurrencia estudiantil</span>
       </div>
 
       <div class="metric-card">
-        <span class="metric-lbl">Pico Máximo de Demanda</span>
+        <span class="metric-lbl">Demanda Máxima</span>
         <div class="metric-val text-amber">
           {{ prediccion()?.porcentaje_max_saturacion || 0 }}<span class="metric-unit">%</span>
         </div>
-        <span class="metric-desc">Tasa proyectada en franja más concurrida</span>
       </div>
 
       <div class="metric-card">
-        <span class="metric-lbl">Nivel de Saturación</span>
+        <span class="metric-lbl">Nivel de Riesgo</span>
         <div class="metric-val">
           <span
             class="risk-badge"
@@ -119,7 +109,6 @@
             <i class="bi bi-shield-shaded"></i> {{ prediccion()?.nivel_saturacion || 'MODERADO' }}
           </span>
         </div>
-        <span class="metric-desc">Semáforo de riesgo para contingencia</span>
       </div>
     </div>
 
@@ -222,13 +211,9 @@
   <div class="section-card">
     <div class="section-card-header">
       <div class="section-title-box">
-        <span class="section-tag-badge tag-math">MODELO ESTOCÁSTICO M/M/c</span>
         <h2 class="section-title">
-          <i class="bi bi-calculator"></i> Simulador Interactivo de Colas y Capacidad (Erlang-C)
+          <i class="bi bi-calculator"></i> Simulador de Colas (M/M/c)
         </h2>
-        <span class="section-subtitle">
-          Ajuste dinámico de parámetros de tráfico estocástico para dimensionar puestos de cómputo y minimizar tiempos de espera
-        </span>
       </div>
     </div>
 
@@ -237,14 +222,14 @@
       <!-- COLUMNA IZQUIERDA: CONTROLES DESLIZANTES REACTIVOS -->
       <div class="sim-controls-panel">
         <h3 class="panel-inner-title">
-          <i class="bi bi-sliders"></i> Parámetros de Entrada del Sistema
+          <i class="bi bi-sliders"></i> Parámetros de Entrada
         </h3>
 
         <!-- Control 1: Lambda (Llegadas / hora) -->
         <div class="control-group">
           <div class="control-header">
             <span class="control-label">
-              <strong>Tasa de Llegada (&lambda;)</strong>: Estudiantes / Hora
+              <strong>Tasa de Llegada (&lambda;)</strong>
             </span>
             <span class="control-num-badge badge-navy">{{ lambdaInput() }} est/h</span>
           </div>
@@ -268,7 +253,7 @@
         <div class="control-group">
           <div class="control-header">
             <span class="control-label">
-              <strong>Tiempo Medio de Uso</strong>: Duración de Sesión
+              <strong>Tiempo de Uso</strong>
             </span>
             <span class="control-num-badge badge-crimson">{{ tiempoUsoMinutosInput() }} min</span>
           </div>
@@ -292,7 +277,7 @@
         <div class="control-group">
           <div class="control-header">
             <span class="control-label">
-              <strong>Puestos Activos (c)</strong>: Computadoras Habilitadas
+              <strong>Puestos Activos (c)</strong>
             </span>
             <span class="control-num-badge badge-amber">{{ puestosActivosInput() }} puestos</span>
           </div>
@@ -316,7 +301,7 @@
         <div class="control-group">
           <div class="control-header">
             <span class="control-label">
-              <strong>Tolerancia de Espera (t)</strong>: Límite Aceptable
+              <strong>Tolerancia (t)</strong>
             </span>
             <span class="control-num-badge badge-green">{{ toleranciaEsperaInput() }} min</span>
           </div>
@@ -380,38 +365,34 @@
         <div class="mmc-metrics-grid">
           <!-- Wq: Tiempo medio de espera en cola -->
           <div class="mmc-metric-box">
-            <span class="mmc-lbl">Tiempo Espera Cola (Wq)</span>
+            <span class="mmc-lbl">Espera en Cola (Wq)</span>
             <div class="mmc-val text-navy">
               {{ resultadoColas()?.wq_min || 0 }} <span class="mmc-unit">min</span>
             </div>
-            <span class="mmc-sub">Tiempo medio en fila</span>
           </div>
 
           <!-- Lq: Longitud media de cola -->
           <div class="mmc-metric-box">
             <span class="mmc-lbl">Estudiantes en Cola (Lq)</span>
             <div class="mmc-val text-crimson">
-              {{ resultadoColas()?.lq || 0 }} <span class="mmc-unit">estudiantes</span>
+              {{ resultadoColas()?.lq || 0 }} <span class="mmc-unit">est.</span>
             </div>
-            <span class="mmc-sub">Fila de espera física</span>
           </div>
 
           <!-- Pc: Probabilidad de espera (Erlang-C) -->
           <div class="mmc-metric-box">
-            <span class="mmc-lbl">Probabilidad de Espera (Pc)</span>
+            <span class="mmc-lbl">Prob. de Espera (Pc)</span>
             <div class="mmc-val text-amber">
               {{ ((resultadoColas()?.pc || 0) * 100) | number:'1.1-1' }}<span class="mmc-unit">%</span>
             </div>
-            <span class="mmc-sub">Fórmula C de Erlang</span>
           </div>
 
           <!-- Ws: Tiempo total en sistema -->
           <div class="mmc-metric-box">
-            <span class="mmc-lbl">Tiempo en Sistema (Ws)</span>
+            <span class="mmc-lbl">Tiempo Total (Ws)</span>
             <div class="mmc-val text-green">
               {{ resultadoColas()?.ws_min || 0 }} <span class="mmc-unit">min</span>
             </div>
-            <span class="mmc-sub">Espera + Tiempo de Uso</span>
           </div>
         </div>
 
@@ -423,7 +404,7 @@
           <div class="rec-card-header">
             <div class="rec-icon-title">
               <i class="bi bi-shield-check"></i>
-              <span>Recomendación Algorítmica Institucional FCEE</span>
+              <span>Recomendación</span>
             </div>
             <button
               type="button"

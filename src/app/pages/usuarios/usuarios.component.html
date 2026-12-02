@@ -33,7 +33,6 @@
     <div class="filter-grid">
       <!-- Búsqueda -->
       <div class="filter-field-main">
-        <label class="filter-label">Búsqueda</label>
         <div class="search-input-wrapper">
           <i class="bi bi-search search-icon"></i>
           <input
@@ -48,13 +47,12 @@
 
       <!-- Filtro Estado -->
       <div class="filter-field">
-        <label class="filter-label">Estado</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroEstado"
           name="filtroEstado"
         >
-          <option value="TODOS">Todos</option>
+          <option value="TODOS">Todos los estados</option>
           <option value="ACTIVOS">Activos</option>
           <option value="INACTIVOS">Inactivos</option>
         </select>
@@ -62,7 +60,6 @@
 
       <!-- Filtro Rol -->
       <div class="filter-field">
-        <label class="filter-label">Rol</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroRol"

@@ -373,43 +373,37 @@
 
         <div class="modal-body">
           <div class="rams-doc-box">
-            <h3>Estándar Internacional IEEE 762 y Rigor Académico FCEE</h3>
-            <p>
-              El cálculo automatizado de indicadores de <strong>Confiabilidad, Disponibilidad y Mantenibilidad (RAMS)</strong> constituye uno de los aportes disciplinares fundamentales del Sistema CITEF a la Jefatura de Laboratorios de la Facultad de Ciencias Económicas y Empresariales (UAGRM).
-            </p>
+            <h3>Estándar IEEE 762 (RAMS)</h3>
 
             <div class="formula-card">
-              <div class="formula-title">1. MTBF (Mean Time Between Failures) - Confiabilidad</div>
+              <div class="formula-title">1. MTBF (Tiempo Medio Entre Fallas)</div>
               <div class="formula-math">
                 MTBF = Horas Operativas Totales / Cantidad de Fallas Registradas
               </div>
               <p class="formula-desc">
-                Representa el promedio de horas de funcionamiento continuo que una estación de trabajo se mantiene operativa antes de presentar una avería técnica. A mayor MTBF, mayor confiabilidad del hardware instalado.
+                Promedio de horas continuas de operación sin fallas.
               </p>
             </div>
 
             <div class="formula-card mt-3">
-              <div class="formula-title">2. MTTR (Mean Time To Repair) - Mantenibilidad</div>
+              <div class="formula-title">2. MTTR (Tiempo Medio de Reparación)</div>
               <div class="formula-math">
                 MTTR = Horas Totales en Taller / Cantidad de Reparaciones Concluidas
               </div>
               <p class="formula-desc">
-                Mide la celeridad y eficacia del equipo de soporte técnico en diagnosticar, sustituir piezas y poner a punto los equipos en el banco de trabajo. La meta de acreditación FCEE es mantener el MTTR por debajo de las 3.0 horas.
+                Tiempo promedio de diagnóstico y reparación (meta &le; 3.0 hrs).
               </p>
             </div>
 
             <div class="formula-card mt-3">
-              <div class="formula-title">3. Factor de Disponibilidad Inherente (A)</div>
+              <div class="formula-title">3. Disponibilidad Inherente (A)</div>
               <div class="formula-math">
                 A = MTBF / (MTBF + MTTR) &times; 100%
               </div>
-              <p class="formula-desc">
-                Proporción del tiempo en que el recurso computacional está en estado operativo y apto para ser utilizado por estudiantes y docentes. El semáforo oficial se clasifica en:
-              </p>
               <ul class="semaforo-list">
-                <li><strong class="text-success">&ge; 95.0%:</strong> Estado Óptimo (Verde esmeralda - Alta Confiabilidad).</li>
-                <li><strong class="text-primary">90.0% - 94.9%:</strong> Estado Aceptable (Azul institucional - Monitoreo preventivo).</li>
-                <li><strong class="text-danger">&lt; 90.0%:</strong> Estado Crítico (Rojo carmesí - Requiere renovación o reemplazo de componentes).</li>
+                <li><strong class="text-success">&ge; 95.0%:</strong> Óptimo</li>
+                <li><strong class="text-primary">90.0% - 94.9%:</strong> Aceptable</li>
+                <li><strong class="text-danger">&lt; 90.0%:</strong> Crítico</li>
               </ul>
             </div>
           </div>

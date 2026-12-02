@@ -160,7 +160,10 @@ export class EditorCuadriculaComponent implements OnInit {
     this.infraService.getComputadorasPorSala(idSala).subscribe({
       next: (res) => {
         this.salaActual.set(res.sala);
-        this.computadoras.set(res.computadoras);
+        const activas = (res.computadoras || []).filter(
+          (c: any) => c.activo !== false,
+        );
+        this.computadoras.set(activas);
         this.posicionesOriginales.clear();
         for (const c of res.computadoras) {
           this.posicionesOriginales.set(c.id_computadora, {
@@ -258,6 +261,16 @@ export class EditorCuadriculaComponent implements OnInit {
     );
     if (!pc) return;
 
+    if (
+      pc.estado_actual === 'OCUPADA' ||
+      (pc.estado_actual as string) === 'OCUPADO'
+    ) {
+      alert(
+        `El equipo "${pc.codigo_equipo}" está actualmente OCUPADA y no puede ser reubicado.`,
+      );
+      return;
+    }
+
     const ocupada = this.getPcEnCoordenada(event.fila, event.col);
     if (ocupada && Number(ocupada.id_computadora) !== Number(pc.id_computadora)) {
       alert(
@@ -270,6 +283,12 @@ export class EditorCuadriculaComponent implements OnInit {
   }
 
   private reubicarPc(pc: ComputadoraItem, fila: number, col: number): void {
+    if (
+      pc.estado_actual === 'OCUPADA' ||
+      (pc.estado_actual as string) === 'OCUPADO'
+    ) {
+      return;
+    }
     if (Number(pc.posicion_fila) === fila && Number(pc.posicion_columna) === col) {
       return;
     }

@@ -2,9 +2,6 @@
 <div class="page-header">
   <div>
     <h2 class="page-title">Catálogos Académicos</h2>
-    <p class="page-subtitle">
-      Administración de Carreras, Semestres y Materias de la FCEE
-    </p>
   </div>
 
   <div class="header-actions">
@@ -73,7 +70,6 @@
     <form (ngSubmit)="ejecutarBusquedaCarreras()" class="filter-form">
       <div class="filter-grid">
         <div class="filter-field-main">
-          <label class="filter-label">Búsqueda</label>
           <div class="search-input-wrapper">
             <i class="bi bi-search search-icon"></i>
             <input
@@ -87,13 +83,12 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">Estado</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroEstadoCarrera"
             name="filtroEstadoCarrera"
           >
-            <option value="TODOS">Todos</option>
+            <option value="TODOS">Todos los estados</option>
             <option value="ACTIVOS">Activos</option>
             <option value="INACTIVOS">Inactivos</option>
           </select>
@@ -208,7 +203,6 @@
     <form (ngSubmit)="ejecutarBusquedaMaterias()" class="filter-form">
       <div class="filter-grid">
         <div class="filter-field">
-          <label class="filter-label">Filtrar por Carrera</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroCarreraMateria"
@@ -223,7 +217,6 @@
         </div>
 
         <div class="filter-field-main">
-          <label class="filter-label">Búsqueda</label>
           <div class="search-input-wrapper">
             <i class="bi bi-search search-icon"></i>
             <input
@@ -237,7 +230,6 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">Semestre / Nivel</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroSemestreMateria"
@@ -252,14 +244,13 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">Estado</label>
           <select
             class="citef-select"
             [(ngModel)]="filtroEstadoMateria"
             name="filtroEstadoMateria"
             (change)="ejecutarBusquedaMaterias()"
           >
-            <option value="TODOS">Todos</option>
+            <option value="TODOS">Todos los estados</option>
             <option value="ACTIVOS">Activos</option>
             <option value="INACTIVOS">Inactivos</option>
           </select>

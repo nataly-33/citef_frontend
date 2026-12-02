@@ -9,9 +9,6 @@
       <h1 class="welcome-title">
         Bienvenido al Sistema CITEF, {{ usuario()?.nombres }}
       </h1>
-      <p class="welcome-sub">
-        Centro de Información y Tecnología · Plataforma Integral de Gestión y Control de Laboratorios
-      </p>
     </div>
 
     <div class="welcome-badge-box">
@@ -69,58 +66,27 @@
       <i class="bi bi-person-workspace text-primary fs-4"></i>
       <div>
         <h2 class="section-title">Panel del Docente</h2>
-        <p class="section-desc">Accesos y estado de servicios académicos para reservas y laboratorios</p>
       </div>
     </div>
 
-    <div class="module-cards-grid">
-      <div class="module-card">
-        <div class="card-icon bg-indigo">
-          <i class="bi bi-calendar-check"></i>
-        </div>
-        <div class="card-body">
-          <span class="module-code">Módulo 5</span>
-          <h3 class="card-title">Reserva de Salas de Cómputo</h3>
-          <p class="card-desc">
-            Solicitud y programación de salas de computación para clases prácticas, evaluaciones parciales y talleres formativos.
-          </p>
-          <span class="badge-status-upcoming">
-            <i class="bi bi-clock-history me-1"></i>Próximo Módulo a Habilitar
-          </span>
-        </div>
-      </div>
+    <div class="admin-quick-links">
+      <a routerLink="/admin/reservas/calendario" class="admin-card-link">
+        <i class="bi bi-calendar-check"></i>
+        <span>Calendario de Reservas</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </a>
 
-      <div class="module-card">
-        <div class="card-icon bg-emerald">
-          <i class="bi bi-person-lines-fill"></i>
-        </div>
-        <div class="card-body">
-          <span class="module-code">Módulo 4</span>
-          <h3 class="card-title">Asistencias en Laboratorio</h3>
-          <p class="card-desc">
-            Registro y seguimiento de asistencia de estudiantes matriculados durante las sesiones prácticas de sus asignaturas.
-          </p>
-          <span class="badge-status-upcoming">
-            <i class="bi bi-clock-history me-1"></i>Próximo Módulo a Habilitar
-          </span>
-        </div>
-      </div>
+      <a routerLink="/admin/ocupacion/asistencias" class="admin-card-link">
+        <i class="bi bi-person-lines-fill"></i>
+        <span>Asistencias en Laboratorio</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </a>
 
-      <div class="module-card">
-        <div class="card-icon bg-blue">
-          <i class="bi bi-bar-chart-line"></i>
-        </div>
-        <div class="card-body">
-          <span class="module-code">Módulo 7</span>
-          <h3 class="card-title">Reportes y Estadísticas</h3>
-          <p class="card-desc">
-            Consulta de historial de ocupación, reservas ejecutadas e informes de desempeño de sus grupos curriculares.
-          </p>
-          <span class="badge-status-upcoming">
-            <i class="bi bi-clock-history me-1"></i>Próximo Módulo a Habilitar
-          </span>
-        </div>
-      </div>
+      <a routerLink="/admin/analitica/reportes" class="admin-card-link">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Reportes Oficiales</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </a>
     </div>
   </div>
 
@@ -130,58 +96,27 @@
       <i class="bi bi-display text-primary fs-4"></i>
       <div>
         <h2 class="section-title">Panel del Auxiliar de Laboratorio</h2>
-        <p class="section-desc">Herramientas operativas de gestión de puestos, asistencias e incidencias</p>
       </div>
     </div>
 
-    <div class="module-cards-grid">
-      <div class="module-card">
-        <div class="card-icon bg-emerald">
-          <i class="bi bi-pc-display"></i>
-        </div>
-        <div class="card-body">
-          <span class="module-code">Módulo 4</span>
-          <h3 class="card-title">Control de Ocupación en Tiempo Real</h3>
-          <p class="card-desc">
-            Asignación de puestos libres, monitoreo de sesiones y liberación de máquinas para estudiantes de la FCEE.
-          </p>
-          <span class="badge-status-upcoming">
-            <i class="bi bi-clock-history me-1"></i>Próximo Módulo a Habilitar
-          </span>
-        </div>
-      </div>
+    <div class="admin-quick-links">
+      <a routerLink="/admin/ocupacion/monitoreo" class="admin-card-link">
+        <i class="bi bi-pc-display"></i>
+        <span>Monitor de Sala</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </a>
 
-      <div class="module-card">
-        <div class="card-icon bg-amber">
-          <i class="bi bi-clock"></i>
-        </div>
-        <div class="card-body">
-          <span class="module-code">Módulo 6</span>
-          <h3 class="card-title">Gestión de Turnos e Incidencias</h3>
-          <p class="card-desc">
-            Apertura y cierre de jornada, reporte de fallas de hardware/software y registro de objetos extraviados.
-          </p>
-          <span class="badge-status-upcoming">
-            <i class="bi bi-clock-history me-1"></i>Próximo Módulo a Habilitar
-          </span>
-        </div>
-      </div>
+      <a routerLink="/admin/turnos/guardia" class="admin-card-link">
+        <i class="bi bi-clock"></i>
+        <span>Control de Guardia</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </a>
 
-      <div class="module-card">
-        <div class="card-icon bg-blue">
-          <i class="bi bi-box-seam"></i>
-        </div>
-        <div class="card-body">
-          <span class="module-code">Módulo 3</span>
-          <h3 class="card-title">Inventario y Salas de Cómputo</h3>
-          <p class="card-desc">
-            Verificación de periféricos, CPUs y estado físico del equipamiento de cada laboratorio del CITEF.
-          </p>
-          <span class="badge-status-upcoming">
-            <i class="bi bi-clock-history me-1"></i>Próximo Módulo a Habilitar
-          </span>
-        </div>
-      </div>
+      <a routerLink="/admin/turnos/averias" class="admin-card-link">
+        <i class="bi bi-tools"></i>
+        <span>Reporte de Averías</span>
+        <i class="bi bi-arrow-right ms-auto"></i>
+      </a>
     </div>
   </div>
 
@@ -191,7 +126,6 @@
       <i class="bi bi-shield-check text-primary fs-4"></i>
       <div>
         <h2 class="section-title">Accesos de Gestión Central</h2>
-        <p class="section-desc">Módulos activos y operativos configurados en el Sistema CITEF</p>
       </div>
     </div>
 

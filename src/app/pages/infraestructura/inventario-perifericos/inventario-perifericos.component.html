@@ -21,7 +21,6 @@
     <div class="filter-grid">
       <!-- Búsqueda -->
       <div class="filter-field-main">
-        <label class="filter-label">Búsqueda Rápida</label>
         <div class="search-input-wrapper">
           <i class="bi bi-search search-icon"></i>
           <input
@@ -36,7 +35,6 @@
 
       <!-- Filtro Tipo -->
       <div class="filter-field">
-        <label class="filter-label">Tipo Componente</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroTipo"
@@ -52,14 +50,13 @@
 
       <!-- Filtro Condición -->
       <div class="filter-field">
-        <label class="filter-label">Condición Física</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroCondicion"
           name="filtroCondicion"
           (change)="aplicarFiltros()"
         >
-          <option value="">Todas</option>
+          <option value="">Todas las condiciones</option>
           <option value="BUENO">Bueno</option>
           <option value="REGULAR">Regular</option>
           <option value="DANADO">Dañado</option>
@@ -69,7 +66,6 @@
 
       <!-- Filtro Laboratorio / Bodega -->
       <div class="filter-field">
-        <label class="filter-label">Laboratorio</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroSala"
@@ -85,7 +81,6 @@
 
       <!-- Filtro Ubicación -->
       <div class="filter-field">
-        <label class="filter-label">Ubicación</label>
         <select
           class="citef-select"
           [(ngModel)]="filtroUbicacion"

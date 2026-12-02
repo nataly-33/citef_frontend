@@ -231,12 +231,12 @@
                     </button>
                   }
 
-                  <!-- Confirmar Retorno a Sala CU25 (Disponible en REPARADO_EN_TALLER) -->
+                  <!-- Confirmar Retorno a Sala (Disponible en REPARADO_EN_TALLER) -->
                   @if (o.estado === 'REPARADO_EN_TALLER') {
                     <button
                       class="action-btn action-retorno"
                       (click)="abrirModalRetorno(o)"
-                      title="Confirmar retorno y puesta en marcha física en sala (CU25)"
+                      title="Confirmar retorno a sala"
                     >
                       <i class="bi bi-box-arrow-in-left"></i>
                     </button>
@@ -456,7 +456,7 @@
       <div class="modal-window modal-md">
         <div class="modal-header">
           <h2>
-            <i class="bi bi-box-arrow-in-left text-info"></i> Confirmar Retorno a Sala (CU25)
+            <i class="bi bi-box-arrow-in-left text-info"></i> Confirmar Retorno a Sala
           </h2>
           <button class="modal-close" (click)="cerrarModalRetorno()" title="Cerrar">&times;</button>
         </div>
@@ -493,9 +493,6 @@
               <span class="checkmark"></span>
               <span class="checkbox-label">
                 <strong>Pruebas de encendido y red satisfactorias</strong>
-                <span class="checkbox-desc">
-                  Certifico que el equipo fue reconectado a corriente y switch de sala, inició el sistema operativo correctamente y obtuvo conectividad de red institucional.
-                </span>
               </span>
             </label>
             @if (formErrorsRetorno()['pruebas_satisfactorias']) {
@@ -548,9 +545,9 @@
           <div class="danger-warning-banner">
             <i class="bi bi-exclamation-triangle-fill"></i>
             <div>
-              <strong>¡Acción Irreversible de Descarte de Hardware!</strong>
+              <strong>Baja definitiva de inventario</strong>
               <p class="text-xs mb-0 mt-1">
-                Al declarar la baja definitiva, el equipo <strong>{{ ordenSeleccionada()?.computadora?.codigo_equipo }}</strong> será retirado permanentemente del inventario operativo y pasará al estado <code>DE_BAJA</code> para desguace o trámite de activo fijo.
+                El equipo <strong>{{ ordenSeleccionada()?.computadora?.codigo_equipo }}</strong> pasará permanentemente al estado <code>DE_BAJA</code>.
               </p>
             </div>
           </div>
