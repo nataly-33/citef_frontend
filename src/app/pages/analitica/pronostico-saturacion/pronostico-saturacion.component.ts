@@ -124,6 +124,7 @@ export class PronosticoSaturacionComponent implements OnInit {
         this.salas.set(salas || []);
         if (salas && salas.length > 0) {
           this.salaSeleccionadaId.set(salas[0].id_sala);
+          this.ejecutarPrediccionDemanda();
         }
         this.cargandoSalas.set(false);
       },

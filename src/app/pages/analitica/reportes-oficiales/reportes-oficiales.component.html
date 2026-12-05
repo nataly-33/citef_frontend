@@ -3,91 +3,33 @@
   <div class="page-header no-print">
     <div class="header-left">
       <h1>
-        <i class="bi bi-file-earmark-bar-graph"></i> Reportes Oficiales
+        <i class="bi bi-file-earmark-bar-graph"></i> Reportes Oficiales y Dinámicos
       </h1>
     </div>
-  </div>
 
-  <!-- BARRA DE FILTROS COMPACTA (Sin etiquetas <label>) -->
-  <div class="filter-strip no-print">
-    <div class="filter-controls">
-      <div class="filter-input-wrap">
-        <i class="bi bi-calendar-event"></i>
-        <input
-          type="date"
-          class="compact-input"
-          [ngModel]="filtroFechaInicio()"
-          (ngModelChange)="filtroFechaInicio.set($event)"
-          title="Fecha Inicio"
-          placeholder="Fecha Inicio"
-        />
-      </div>
-
-      <div class="filter-input-wrap">
-        <i class="bi bi-calendar-check"></i>
-        <input
-          type="date"
-          class="compact-input"
-          [ngModel]="filtroFechaFin()"
-          (ngModelChange)="filtroFechaFin.set($event)"
-          title="Fecha Fin"
-          placeholder="Fecha Fin"
-        />
-      </div>
-
-      <div class="filter-input-wrap select-wrap">
-        <i class="bi bi-building"></i>
-        <select
-          class="compact-select"
-          [ngModel]="filtroSalaId()"
-          (ngModelChange)="filtroSalaId.set($event)"
-          title="Seleccionar Laboratorio"
-        >
-          <option [ngValue]="null">Todos los Laboratorios CITEF</option>
-          @for (s of salas(); track s.id_sala) {
-            <option [ngValue]="s.id_sala">{{ s.codigo_sala }} - {{ s.nombre }}</option>
-          }
-        </select>
-      </div>
-
-      <!-- BOTONES DE EXPORTACIÓN DIRECTA -->
-      <div class="filter-buttons">
-        <button
-          type="button"
-          class="citef-btn citef-btn-primary"
-          [disabled]="exportandoExcel() || !reporteSeleccionado()"
-          (click)="exportarExcel()"
-          title="Descargar libro estructurado en formato Excel (.xlsx)"
-        >
-          @if (exportandoExcel()) {
-            <span class="spinner-border spinner-border-sm" role="status"></span>
-            <span>Generando .xlsx...</span>
-          } @else {
-            <i class="bi bi-file-earmark-excel"></i> Exportar a Excel (.xlsx)
-          }
-        </button>
-
-        <button
-          type="button"
-          class="citef-btn citef-btn-crimson"
-          [disabled]="cargandoPdf() || !reporteSeleccionado()"
-          (click)="abrirVistaPreviaPdf()"
-          title="Vista previa y expedición de documento PDF oficial FCEE"
-        >
-          @if (cargandoPdf()) {
-            <span class="spinner-border spinner-border-sm" role="status"></span>
-            <span>Compilando...</span>
-          } @else {
-            <i class="bi bi-file-earmark-pdf"></i> Generar e Imprimir PDF Oficial
-          }
-        </button>
-      </div>
+    <div class="mode-tabs">
+      <button
+        type="button"
+        class="mode-tab-btn"
+        [class.active]="modoActivo() === 'OFICIAL'"
+        (click)="cambiarModo('OFICIAL')"
+      >
+        <i class="bi bi-award"></i> Reportes Oficiales
+      </button>
+      <button
+        type="button"
+        class="mode-tab-btn"
+        [class.active]="modoActivo() === 'DINAMICO'"
+        (click)="cambiarModo('DINAMICO')"
+      >
+        <i class="bi bi-sliders2"></i> Constructor Dinámico
+      </button>
     </div>
   </div>
 
-  <!-- ALERTA DE ERROR SI EL SERVIDOR FALLA -->
+  <!-- ALERTA DE ERROR REAL DEL SERVIDOR / VALIDACIÓN -->
   @if (mensajeError()) {
-    <div class="mb-3 no-print">
+    <div class="mb-2 no-print">
       <app-modal-alert
         [mensaje]="mensajeError()"
         tipo="danger"
@@ -97,97 +39,524 @@
     </div>
   }
 
-  <!-- CATÁLOGO DE LOS 5 REPORTES OFICIALES -->
-  <div class="catalogo-grid no-print">
-    @for (rep of catalogoReportes(); track rep.codigo) {
-      <div
-        class="report-card"
-        [class.selected]="reporteSeleccionado()?.codigo === rep.codigo"
-        (click)="seleccionarReporte(rep)"
-      >
-        <div class="report-card-top">
-          <span class="report-code-badge">{{ rep.codigo }}</span>
-          <div class="report-icon-box">
-            <i class="bi" [class]="rep.icono"></i>
-          </div>
+  <!-- ====================================================================== -->
+  <!-- PESTAÑA 1: REPORTES OFICIALES PREDEFINIDOS (REP-01 .. REP-05)          -->
+  <!-- ====================================================================== -->
+  @if (modoActivo() === 'OFICIAL') {
+    <div class="filter-strip no-print">
+      <div class="filter-controls">
+        <div class="filter-input-wrap">
+          <i class="bi bi-calendar-event"></i>
+          <input
+            type="date"
+            class="compact-input"
+            [ngModel]="filtroFechaInicio()"
+            (ngModelChange)="filtroFechaInicio.set($event)"
+            title="Fecha Inicio"
+          />
         </div>
 
-        <h3 class="report-card-title">{{ rep.titulo }}</h3>
-
-        <div class="report-meta-box">
-          <div class="meta-row">
-            <i class="bi bi-people-fill"></i>
-            <span class="meta-text"><strong>Destinatario:</strong> {{ rep.destinatario }}</span>
-          </div>
-          <div class="meta-row">
-            <i class="bi bi-arrow-repeat"></i>
-            <span class="meta-text"><strong>Periodicidad:</strong> {{ rep.periodicidad }}</span>
-          </div>
+        <div class="filter-input-wrap">
+          <i class="bi bi-calendar-check"></i>
+          <input
+            type="date"
+            class="compact-input"
+            [ngModel]="filtroFechaFin()"
+            (ngModelChange)="filtroFechaFin.set($event)"
+            title="Fecha Fin"
+          />
         </div>
 
-        <div class="report-card-footer">
-          <div class="format-tags">
-            <span class="format-tag tag-pdf"><i class="bi bi-filetype-pdf"></i> PDF Oficial</span>
-            <span class="format-tag tag-excel"><i class="bi bi-filetype-xlsx"></i> Excel .xlsx</span>
-          </div>
-          <div class="select-indicator">
-            @if (reporteSeleccionado()?.codigo === rep.codigo) {
-              <span class="active-badge"><i class="bi bi-check2-circle"></i> Seleccionado</span>
+        <div class="filter-input-wrap select-wrap">
+          <i class="bi bi-building"></i>
+          <select
+            class="compact-select"
+            [ngModel]="filtroSalaId()"
+            (ngModelChange)="filtroSalaId.set($event)"
+            title="Seleccionar Laboratorio"
+          >
+            <option [ngValue]="null">Todos los Laboratorios</option>
+            @for (s of salas(); track s.id_sala) {
+              <option [ngValue]="s.id_sala">{{ s.codigo_sala }} - {{ s.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-buttons">
+          <button
+            type="button"
+            class="citef-btn citef-btn-outline"
+            [disabled]="cargandoVistaPrevia() || !reporteSeleccionado()"
+            (click)="consultarVistaPreviaOficial()"
+          >
+            @if (cargandoVistaPrevia()) {
+              <span class="spinner-border spinner-border-sm"></span>
+              <span>Consultando...</span>
             } @else {
-              <span class="inactive-badge">Elegir reporte</span>
+              <i class="bi bi-eye"></i> Vista Previa
+            }
+          </button>
+
+          <button
+            type="button"
+            class="citef-btn citef-btn-primary"
+            [disabled]="exportandoExcel() || !reporteSeleccionado()"
+            (click)="exportarExcel()"
+          >
+            @if (exportandoExcel()) {
+              <span class="spinner-border spinner-border-sm"></span>
+              <span>Generando...</span>
+            } @else {
+              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+            }
+          </button>
+
+          <button
+            type="button"
+            class="citef-btn citef-btn-crimson"
+            [disabled]="cargandoPdf() || !reporteSeleccionado()"
+            (click)="abrirVistaPreviaPdf()"
+          >
+            @if (cargandoPdf()) {
+              <span class="spinner-border spinner-border-sm"></span>
+              <span>Compilando...</span>
+            } @else {
+              <i class="bi bi-file-earmark-pdf"></i> PDF Oficial
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATÁLOGO DE REPORTES OFICIALES -->
+    <div class="catalogo-grid no-print">
+      @for (rep of catalogoReportes(); track rep.codigo) {
+        <div
+          class="report-card"
+          [class.selected]="reporteSeleccionado()?.codigo === rep.codigo"
+          (click)="seleccionarReporte(rep)"
+        >
+          <div class="report-card-top">
+            <span class="report-code-badge">{{ rep.codigo }}</span>
+            <div class="report-icon-box">
+              <i class="bi" [class]="rep.icono"></i>
+            </div>
+          </div>
+
+          <h3 class="report-card-title">{{ rep.titulo }}</h3>
+
+          <div class="report-meta-box">
+            <div class="meta-row">
+              <i class="bi bi-people-fill"></i>
+              <span class="meta-text"><strong>Destinatario:</strong> {{ rep.destinatario }}</span>
+            </div>
+            <div class="meta-row">
+              <i class="bi bi-arrow-repeat"></i>
+              <span class="meta-text"><strong>Periodicidad:</strong> {{ rep.periodicidad }}</span>
+            </div>
+          </div>
+
+          <div class="report-card-footer">
+            <div class="format-tags">
+              <span class="format-tag tag-pdf"><i class="bi bi-filetype-pdf"></i> PDF</span>
+              <span class="format-tag tag-excel"><i class="bi bi-filetype-xlsx"></i> Excel</span>
+            </div>
+            <div class="select-indicator">
+              @if (reporteSeleccionado()?.codigo === rep.codigo) {
+                <span class="active-badge"><i class="bi bi-check2-circle"></i> Seleccionado</span>
+              } @else {
+                <span class="inactive-badge">Seleccionar</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- VISTA PREVIA EN TABLA DE REPORTE OFICIAL -->
+    @if (vistaPreviaOficial(); as res) {
+      <div class="preview-panel no-print">
+        <div class="preview-header">
+          <div>
+            <h2 class="preview-title">
+              <i class="bi bi-table"></i> {{ res.metadatos.codigo_reporte }} - {{ res.metadatos.nombre_reporte }}
+            </h2>
+          </div>
+          <div class="preview-metrics">
+            <span class="metric-chip">Registros: <strong>{{ res.resumen.total_registros }}</strong></span>
+            @for (m of getMetricasEntries(res.resumen.metricas_clave); track m.key) {
+              <span class="metric-chip">{{ m.key }}: <strong>{{ m.value }}</strong></span>
             }
           </div>
         </div>
+
+        <div class="table-responsive">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                @for (col of res.columnas; track col) {
+                  <th>{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @if (res.filas.length === 0) {
+                <tr>
+                  <td [attr.colspan]="res.columnas.length" class="empty-row">
+                    No existen registros para los filtros seleccionados.
+                  </td>
+                </tr>
+              } @else {
+                @for (fila of filasOficialPaginadas(); track $index) {
+                  <tr>
+                    @for (col of res.columnas; track col) {
+                      <td>{{ fila[col] }}</td>
+                    }
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-wrap">
+          <app-pagination
+            [paginaActual]="paginaOficial()"
+            [totalRegistros]="res.filas.length"
+            [tamanoPagina]="limitePagina"
+            etiqueta="registros"
+            (paginaCambiada)="paginaOficial.set($event)"
+          ></app-pagination>
+        </div>
       </div>
     }
-  </div>
-
-  <!-- PANEL DE DETALLES DEL REPORTE SELECCIONADO -->
-  @if (reporteSeleccionado(); as sel) {
-    <div class="selected-summary-card no-print">
-      <div class="summary-left">
-        <div class="summary-badge-icon">
-          <i class="bi" [class]="sel.icono"></i>
-        </div>
-        <div>
-          <h2 class="summary-title">{{ sel.codigo }} - {{ sel.titulo }}</h2>
-        </div>
-      </div>
-      <div class="summary-actions">
-        <button
-          type="button"
-          class="citef-btn citef-btn-primary"
-          [disabled]="exportandoExcel()"
-          (click)="exportarExcel()"
-        >
-          <i class="bi bi-download"></i> Descargar Excel (.xlsx)
-        </button>
-        <button
-          type="button"
-          class="citef-btn citef-btn-crimson"
-          [disabled]="cargandoPdf()"
-          (click)="abrirVistaPreviaPdf()"
-        >
-          <i class="bi bi-printer"></i> Expedir Documento PDF
-        </button>
-      </div>
-    </div>
   }
 
-  <!-- MODAL DE VISTA PREVIA Y EXPEDICIÓN FORMAL PDF OFICIAL -->
-  @if (mostrarModalPdf()) {
+  <!-- ====================================================================== -->
+  <!-- PESTAÑA 2: CONSTRUCTOR DINÁMICO (TABLAS, ATRIBUTOS Y FILTROS)          -->
+  <!-- ====================================================================== -->
+  @if (modoActivo() === 'DINAMICO') {
+    <div class="dynamic-builder-card no-print">
+      <!-- 1. Selección de Tabla, Título y Límite -->
+      <div class="builder-row">
+        <div class="filter-input-wrap select-wrap builder-table-select">
+          <i class="bi bi-database"></i>
+          <select
+            class="compact-select"
+            [ngModel]="tablaSeleccionada()"
+            (ngModelChange)="seleccionarTablaDinamica($event, false)"
+            title="Tabla / Fuente de datos"
+          >
+            @for (t of esquemasDinamicos(); track t.clave) {
+              <option [value]="t.clave">{{ t.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-input-wrap builder-title-input">
+          <i class="bi bi-card-heading"></i>
+          <input
+            type="text"
+            class="compact-input"
+            [ngModel]="tituloPersonalizado()"
+            (ngModelChange)="tituloPersonalizado.set($event)"
+            placeholder="Título personalizado del informe (opcional)..."
+          />
+        </div>
+
+        <div class="filter-input-wrap select-wrap builder-limit-select">
+          <i class="bi bi-list-ol"></i>
+          <select
+            class="compact-select"
+            [ngModel]="dinLimite()"
+            (ngModelChange)="dinLimite.set($event)"
+            title="Límite máximo de registros"
+          >
+            <option [ngValue]="50">Máx. 50 registros</option>
+            <option [ngValue]="100">Máx. 100 registros</option>
+            <option [ngValue]="200">Máx. 200 registros</option>
+            <option [ngValue]="500">Máx. 500 registros</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 2. Selección de Atributos (Columnas) -->
+      @if (esquemaActual(); as esq) {
+        <div class="attributes-section">
+          <div class="attributes-header">
+            <span class="attributes-title">
+              <i class="bi bi-columns-gap"></i> Atributos a incluir ({{ atributosSeleccionados().length }}/{{ esq.atributos.length }})
+            </span>
+            <div class="attributes-actions">
+              <button type="button" class="mini-link-btn" (click)="seleccionarTodosAtributos()">
+                Todos
+              </button>
+              <button type="button" class="mini-link-btn" (click)="restablecerAtributosDefecto()">
+                Por defecto
+              </button>
+            </div>
+          </div>
+
+          <div class="attributes-chips-grid">
+            @for (attr of esq.atributos; track attr.clave) {
+              <label
+                class="attr-chip"
+                [class.attr-chip-active]="estaAtributoSeleccionado(attr.clave)"
+              >
+                <input
+                  type="checkbox"
+                  [checked]="estaAtributoSeleccionado(attr.clave)"
+                  (change)="toggleAtributo(attr.clave)"
+                />
+                <span>{{ attr.etiqueta }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <!-- 3. Filtros Dinámicos según Tabla -->
+        <div class="filter-controls">
+          @if (esq.soporta_fechas) {
+            <div class="filter-input-wrap">
+              <i class="bi bi-calendar-event"></i>
+              <input
+                type="date"
+                class="compact-input"
+                [ngModel]="dinFechaInicio()"
+                (ngModelChange)="dinFechaInicio.set($event)"
+                title="Fecha Inicio"
+              />
+            </div>
+
+            <div class="filter-input-wrap">
+              <i class="bi bi-calendar-check"></i>
+              <input
+                type="date"
+                class="compact-input"
+                [ngModel]="dinFechaFin()"
+                (ngModelChange)="dinFechaFin.set($event)"
+                title="Fecha Fin"
+              />
+            </div>
+          }
+
+          @if (esq.soporta_sala) {
+            <div class="filter-input-wrap select-wrap">
+              <i class="bi bi-building"></i>
+              <select
+                class="compact-select"
+                [ngModel]="dinSalaId()"
+                (ngModelChange)="dinSalaId.set($event)"
+              >
+                <option [ngValue]="null">Todos los laboratorios</option>
+                @for (s of salas(); track s.id_sala) {
+                  <option [ngValue]="s.id_sala">{{ s.codigo_sala }} - {{ s.nombre }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          @if (esq.soporta_estado) {
+            <div class="filter-input-wrap select-wrap">
+              <i class="bi bi-funnel"></i>
+              <select
+                class="compact-select"
+                [ngModel]="dinEstado()"
+                (ngModelChange)="dinEstado.set($event)"
+              >
+                <option value="">Todos los estados</option>
+                @for (est of esq.estados_disponibles; track est) {
+                  <option [value]="est">{{ est }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          @if (esq.soporta_tipo) {
+            <div class="filter-input-wrap select-wrap">
+              <i class="bi bi-tag"></i>
+              <select
+                class="compact-select"
+                [ngModel]="dinTipo()"
+                (ngModelChange)="dinTipo.set($event)"
+              >
+                <option value="">{{ esq.etiqueta_tipo }}: Todos</option>
+                @for (tp of esq.tipos_disponibles; track tp) {
+                  <option [value]="tp">{{ tp }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <div class="filter-input-wrap">
+            <i class="bi bi-search"></i>
+            <input
+              type="text"
+              class="compact-input"
+              [ngModel]="dinBusqueda()"
+              (ngModelChange)="dinBusqueda.set($event)"
+              (keyup.enter)="consultarDinamico()"
+              placeholder="Buscar palabra clave..."
+            />
+          </div>
+
+          <div class="filter-input-wrap select-wrap">
+            <i class="bi bi-sort-down"></i>
+            <select
+              class="compact-select"
+              [ngModel]="dinOrdenCampo()"
+              (ngModelChange)="dinOrdenCampo.set($event)"
+              title="Ordenar por"
+            >
+              @for (attr of esq.atributos; track attr.clave) {
+                <option [value]="attr.clave">Orden: {{ attr.etiqueta }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="filter-input-wrap select-wrap sort-dir-select">
+            <i class="bi bi-arrow-down-up"></i>
+            <select
+              class="compact-select"
+              [ngModel]="dinOrdenDir()"
+              (ngModelChange)="dinOrdenDir.set($event)"
+            >
+              <option value="DESC">Descendente</option>
+              <option value="ASC">Ascendente</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Botones de Ejecución -->
+        <div class="dynamic-actions-bar">
+          <div class="filter-buttons">
+            <button
+              type="button"
+              class="citef-btn citef-btn-primary"
+              [disabled]="consultandoDinamico()"
+              (click)="consultarDinamico()"
+            >
+              @if (consultandoDinamico()) {
+                <span class="spinner-border spinner-border-sm"></span>
+                <span>Consultando...</span>
+              } @else {
+                <i class="bi bi-search"></i> Buscar / Generar Vista
+              }
+            </button>
+            <button
+              type="button"
+              class="citef-btn citef-btn-outline"
+              (click)="limpiarFiltrosDinamicos()"
+            >
+              <i class="bi bi-arrow-counterclockwise"></i> Limpiar
+            </button>
+          </div>
+
+          <div class="filter-buttons">
+            <button
+              type="button"
+              class="citef-btn citef-btn-primary"
+              [disabled]="exportandoExcel()"
+              (click)="exportarExcelDinamico()"
+            >
+              @if (exportandoExcel()) {
+                <span class="spinner-border spinner-border-sm"></span>
+                <span>Exportando...</span>
+              } @else {
+                <i class="bi bi-file-earmark-excel"></i> Exportar Excel (.xlsx)
+              }
+            </button>
+            <button
+              type="button"
+              class="citef-btn citef-btn-crimson"
+              [disabled]="cargandoPdf()"
+              (click)="abrirPdfDinamico()"
+            >
+              @if (cargandoPdf()) {
+                <span class="spinner-border spinner-border-sm"></span>
+                <span>Compilando...</span>
+              } @else {
+                <i class="bi bi-file-earmark-pdf"></i> PDF Oficial
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- RESULTADO EN TABLA DEL REPORTE DINÁMICO -->
+    @if (resultadoDinamico(); as din) {
+      <div class="preview-panel no-print">
+        <div class="preview-header">
+          <div>
+            <h2 class="preview-title">
+              <i class="bi bi-table"></i> {{ din.metadatos.nombre_reporte }}
+            </h2>
+          </div>
+          <div class="preview-metrics">
+            @for (m of getMetricasEntries(din.resumen.metricas_clave); track m.key) {
+              <span class="metric-chip">{{ m.key }}: <strong>{{ m.value }}</strong></span>
+            }
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                @for (col of din.columnas; track col) {
+                  <th>{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @if (din.filas.length === 0) {
+                <tr>
+                  <td [attr.colspan]="din.columnas.length" class="empty-row">
+                    No se encontraron registros con los filtros especificados.
+                  </td>
+                </tr>
+              } @else {
+                @for (fila of filasDinamicasPaginadas(); track $index) {
+                  <tr>
+                    @for (col of din.columnas; track col) {
+                      <td>{{ fila[col] }}</td>
+                    }
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-wrap">
+          <app-pagination
+            [paginaActual]="paginaDinamica()"
+            [totalRegistros]="din.filas.length"
+            [tamanoPagina]="limitePagina"
+            etiqueta="registros"
+            (paginaCambiada)="paginaDinamica.set($event)"
+          ></app-pagination>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ====================================================================== -->
+  <!-- MODAL DE VISTA PREVIA Y EXPEDICIÓN FORMAL PDF OFICIAL (REAL)           -->
+  <!-- ====================================================================== -->
+  @if (mostrarModalPdf() && datosPdfPreview(); as pdf) {
     <div class="modal-backdrop">
       <div class="modal-dialog-pdf">
         <div class="modal-header-actions no-print">
           <div class="modal-title-text">
-            <i class="bi bi-shield-check"></i> Expedición Formal de Documento Oficial FCEE
+            <i class="bi bi-shield-check"></i> Documento Oficial FCEE - UAGRM
           </div>
           <div class="modal-btn-group">
             <button
               type="button"
               class="citef-btn citef-btn-primary"
               (click)="imprimirDocumentoOficial()"
-              title="Imprimir documento oficial o guardar en PDF"
             >
               <i class="bi bi-printer"></i> Imprimir / Guardar PDF
             </button>
@@ -201,130 +570,101 @@
           </div>
         </div>
 
-        <!-- HOJA DE DOCUMENTO FORMAL IMPRIMIBLE (Formato A4/Carta institucional) -->
         <div class="pdf-document-sheet" id="documento-oficial-fcee">
-          <!-- MEMBRETE OFICIAL FCEE UAGRM -->
+          <!-- MEMBRETE OFICIAL -->
           <div class="pdf-header-official">
             <div class="pdf-logo-left">
               <i class="bi bi-mortarboard-fill uagrm-symbol"></i>
             </div>
             <div class="pdf-header-titles">
-              <h1 class="pdf-uagrm-name">UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO</h1>
-              <h2 class="pdf-fac-name">FACULTAD DE CIENCIAS ECONÓMICAS Y EMPRESARIALES</h2>
-              <h3 class="pdf-citef-name">CENTRO DE INFORMACIÓN Y TECNOLOGÍAS ECONÓMICO FINANCIERAS (CITEF)</h3>
-              <div class="pdf-doc-badge">DOCUMENTO DE ACREDITACIÓN Y CONTROL OFICIAL</div>
+              <h1 class="pdf-uagrm-name">{{ pdf.institucion.universidad | uppercase }}</h1>
+              <h2 class="pdf-fac-name">{{ pdf.institucion.facultad | uppercase }}</h2>
+              <h3 class="pdf-citef-name">{{ pdf.institucion.unidad }}</h3>
+              <div class="pdf-doc-badge">INFORME OFICIAL GENERADO POR SISTEMA CITEF</div>
             </div>
             <div class="pdf-logo-right">
               <div class="pdf-folio-container">
-                <span class="folio-label">RESOLUCIÓN FACULTATIVA</span>
-                <span class="folio-code">{{ datosPdfPreview()?.nro_resolucion }}</span>
-                <span class="folio-date">{{ datosPdfPreview()?.fecha_emision }}</span>
+                <span class="folio-label">CÓDIGO</span>
+                <span class="folio-code">{{ pdf.metadatos.codigo_reporte }}</span>
+                <span class="folio-date">{{ pdf.metadatos.fecha_emision | date:'dd/MM/yyyy HH:mm' }}</span>
               </div>
             </div>
           </div>
 
           <hr class="pdf-header-divider" />
 
-          <!-- METADATA DEL DOCUMENTO -->
+          <!-- METADATOS REALES -->
           <div class="pdf-meta-table-box">
             <table class="pdf-meta-table">
               <tbody>
                 <tr>
-                  <td class="meta-th">CÓDIGO OFICIAL:</td>
-                  <td class="meta-td"><strong>{{ datosPdfPreview()?.codigo_reporte }}</strong></td>
-                  <td class="meta-th">PERÍODO EVALUADO:</td>
-                  <td class="meta-td">{{ datosPdfPreview()?.periodo_evaluado }}</td>
+                  <td class="meta-th">TÍTULO DEL INFORME:</td>
+                  <td class="meta-td" colspan="3"><strong>{{ pdf.metadatos.nombre_reporte }}</strong></td>
                 </tr>
                 <tr>
-                  <td class="meta-th">DENOMINACIÓN:</td>
-                  <td class="meta-td" colspan="3"><strong>{{ datosPdfPreview()?.titulo_oficial }}</strong></td>
-                </tr>
-                <tr>
-                  <td class="meta-th">DESTINATARIO:</td>
-                  <td class="meta-td">{{ datosPdfPreview()?.destinatario }}</td>
-                  <td class="meta-th">DICTAMEN COMITÉ:</td>
-                  <td class="meta-td"><span class="badge-acreditacion">{{ datosPdfPreview()?.resumen_ejecutivo?.estado_dictamen }}</span></td>
+                  <td class="meta-th">FILTROS APLICADOS:</td>
+                  <td class="meta-td" colspan="3">{{ getFiltrosActivosTexto(pdf.metadatos.filtros) }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- TABLA PRINCIPAL DE DATOS CON ALTO CONTRASTE -->
+          <!-- TABLA DINÁMICA DE DATOS REALES -->
           <div class="pdf-data-section">
             <div class="section-title">
-              <i class="bi bi-table"></i> DESGLOSE ANALÍTICO DE INDICADORES OPERATIVOS
+              <i class="bi bi-table"></i> DETALLE DE REGISTROS ({{ pdf.resumen.total_registros }})
             </div>
 
             <table class="pdf-official-table">
               <thead>
                 <tr>
-                  <th>INFRAESTRUCTURA / SALA</th>
-                  <th>CAPACIDAD INSTALADA</th>
-                  <th>HORAS CÁTEDRA</th>
-                  <th>EFICIENCIA DE USO</th>
-                  <th>CALIFICACIÓN AUDITORÍA</th>
+                  @for (col of pdf.columnas; track col) {
+                    <th>{{ col }}</th>
+                  }
                 </tr>
               </thead>
               <tbody>
-                @for (fila of datosPdfPreview()?.filas_tabla; track fila.col1) {
+                @if (pdf.filas.length === 0) {
                   <tr>
-                    <td><strong>{{ fila.col1 }}</strong></td>
-                    <td>{{ fila.col2 }}</td>
-                    <td>{{ fila.col3 }}</td>
-                    <td><span class="pct-text">{{ fila.col4 }}</span></td>
-                    <td><span class="eval-pill">{{ fila.col5 }}</span></td>
+                    <td [attr.colspan]="pdf.columnas.length" class="empty-row">
+                      Sin registros para los criterios seleccionados.
+                    </td>
                   </tr>
+                } @else {
+                  @for (fila of pdf.filas; track $index) {
+                    <tr>
+                      @for (col of pdf.columnas; track col) {
+                        <td>{{ fila[col] }}</td>
+                      }
+                    </tr>
+                  }
                 }
               </tbody>
             </table>
           </div>
 
-          <!-- RESUMEN EJECUTIVO CONSOLIDADOR -->
+          <!-- RESUMEN REAL -->
           <div class="pdf-summary-grid">
             <div class="summary-box">
-              <span class="sum-label">TOTAL HORAS EVALUADAS</span>
-              <span class="sum-value">{{ datosPdfPreview()?.resumen_ejecutivo?.total_horas_evaluadas }} hrs</span>
+              <span class="sum-label">TOTAL REGISTROS</span>
+              <span class="sum-value text-navy">{{ pdf.resumen.total_registros }}</span>
             </div>
-            <div class="summary-box">
-              <span class="sum-label">EFICIENCIA GLOBAL FCEE</span>
-              <span class="sum-value text-navy">{{ datosPdfPreview()?.resumen_ejecutivo?.eficiencia_global }}</span>
-            </div>
-            <div class="summary-box">
-              <span class="sum-label">SALAS DE CÓMPUTO MONITOREADAS</span>
-              <span class="sum-value">{{ datosPdfPreview()?.resumen_ejecutivo?.salas_analizadas }} laboratorios</span>
-            </div>
-            <div class="summary-box">
-              <span class="sum-label">ESTADO DE ACREDITACIÓN</span>
-              <span class="sum-value text-green">{{ datosPdfPreview()?.resumen_ejecutivo?.estado_dictamen }}</span>
-            </div>
+            @for (m of getMetricasEntries(pdf.resumen.metricas_clave); track m.key) {
+              <div class="summary-box">
+                <span class="sum-label">{{ m.key }}</span>
+                <span class="sum-value">{{ m.value }}</span>
+              </div>
+            }
           </div>
 
-          <!-- FIRMAS DIGITALES DE AUTORIDADES FACULTATIVAS -->
-          <div class="pdf-signatures-section">
-            <div class="signatures-title">FIRMAS DE CONFORMIDAD Y AUDITORÍA INSTITUCIONAL</div>
-            <div class="signatures-grid">
-              @for (firmante of datosPdfPreview()?.firmantes; track firmante.cargo) {
-                <div class="signature-box">
-                  <div class="sig-stamp-box">
-                    <i class="bi bi-patch-check-fill sig-check-icon"></i>
-                    <span class="sig-seal-text">{{ firmante.sello }}</span>
-                  </div>
-                  <div class="sig-line"></div>
-                  <div class="sig-name">{{ firmante.nombre }}</div>
-                  <div class="sig-role">{{ firmante.cargo }}</div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <!-- PIE DE PÁGINA INSTITUCIONAL CON HASH SHA-256 -->
+          <!-- PIE DE SEGURIDAD SHA-256 -->
           <div class="pdf-footer-security">
             <div class="footer-hash-line">
               <i class="bi bi-fingerprint"></i>
-              <span><strong>HASH SHA-256 DE INTEGRIDAD TRANSACCIONAL:</strong> {{ datosPdfPreview()?.hash_integridad }}</span>
+              <span><strong>HASH SHA-256 DE INTEGRIDAD:</strong> {{ pdf.metadatos.hash_sha256 }}</span>
             </div>
             <div class="footer-sub-text">
-              Documento emitido por el Sistema de Información y Monitoreo de Laboratorios CITEF. Facultad de Ciencias Económicas y Empresariales - Universidad Autónoma Gabriel René Moreno. Santa Cruz de la Sierra, Bolivia.
+              {{ pdf.institucion.unidad }} · {{ pdf.institucion.facultad }} · {{ pdf.institucion.universidad }}.
             </div>
           </div>
         </div>

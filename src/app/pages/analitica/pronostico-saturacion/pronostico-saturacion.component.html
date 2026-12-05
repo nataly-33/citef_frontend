@@ -35,7 +35,7 @@
           <select
             class="compact-select"
             [ngModel]="salaSeleccionadaId()"
-            (ngModelChange)="salaSeleccionadaId.set($event)"
+            (ngModelChange)="salaSeleccionadaId.set($event); ejecutarPrediccionDemanda()"
             title="Seleccionar Laboratorio"
           >
             @for (s of salas(); track s.id_sala) {
@@ -75,9 +75,11 @@
     <!-- TARJETAS DE SÍNTESIS PREDICTIVA -->
     <div class="predictive-metrics-grid">
       <div class="metric-card">
-        <span class="metric-lbl">Aforo Instalado</span>
+        <span class="metric-lbl">
+          Aforo Instalado @if (prediccion()?.codigo_sala) { ({{ prediccion()?.codigo_sala }}) }
+        </span>
         <div class="metric-val text-navy">
-          {{ prediccion()?.aforo_total || 35 }} <span class="metric-unit">puestos</span>
+          {{ prediccion()?.aforo_total ?? '-' }} <span class="metric-unit">puestos</span>
         </div>
       </div>
 
@@ -155,7 +157,7 @@
               text-anchor="end"
               class="aforo-limit-text"
             >
-              AFORO MÁXIMO ({{ prediccion()?.aforo_total || 35 }} PUESTOS)
+              AFORO MÁXIMO ({{ prediccion()?.aforo_total || 0 }} PUESTOS)
             </text>
           }
 

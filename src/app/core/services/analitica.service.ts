@@ -119,23 +119,86 @@ export interface GraficosDashboard {
 }
 
 export interface ReporteCatalogoItem {
-  id: string;
+  id?: string;
   codigo: string;
+  nombre?: string;
   titulo: string;
   descripcion: string;
+  modulo_origen?: string;
   destinatario: string;
   periodicidad: string;
   icono: string;
-  formatos: ('PDF' | 'EXCEL')[];
+  formatos: ('PDF' | 'EXCEL' | string)[];
 }
 
 export interface FiltroReporteDto {
-  tipo_reporte: string;
+  tipo_reporte?: string;
+  codigo_reporte?: string;
   fecha_inicio?: string;
   fecha_fin?: string;
   id_sala?: number | null;
   id_carrera?: number | null;
   formato?: 'PDF' | 'EXCEL';
+}
+
+export interface AtributoEsquemaDinamico {
+  clave: string;
+  etiqueta: string;
+  tipo: 'text' | 'number' | 'date' | 'datetime' | 'boolean';
+  por_defecto: boolean;
+}
+
+export interface EsquemaTablaDinamica {
+  clave: string;
+  nombre: string;
+  soporta_fechas: boolean;
+  soporta_sala: boolean;
+  soporta_estado: boolean;
+  estados_disponibles: string[];
+  soporta_tipo: boolean;
+  etiqueta_tipo: string;
+  tipos_disponibles: string[];
+  orden_por_defecto: string;
+  atributos: AtributoEsquemaDinamico[];
+}
+
+export interface FiltroReporteDinamicoDto {
+  tabla: string;
+  atributos: string[];
+  titulo_personalizado?: string;
+  fecha_inicio?: string;
+  fecha_fin?: string;
+  id_sala?: number | null;
+  estado?: string;
+  tipo?: string;
+  busqueda?: string;
+  orden_campo?: string;
+  orden_dir?: 'ASC' | 'DESC';
+  limite?: number;
+}
+
+export interface ReporteOficialResponse {
+  institucion: {
+    universidad: string;
+    facultad: string;
+    unidad: string;
+    lema: string;
+  };
+  metadatos: {
+    codigo_reporte: string;
+    nombre_reporte: string;
+    tabla_origen?: string;
+    fecha_emision: string;
+    usuario_generador_id?: number;
+    filtros: Record<string, any>;
+    hash_sha256: string;
+  };
+  columnas: string[];
+  filas: Array<Record<string, any>>;
+  resumen: {
+    total_registros: number;
+    metricas_clave: Record<string, any>;
+  };
 }
 
 export interface PrediccionDemandaDto {
@@ -309,33 +372,102 @@ export class AnaliticaService {
   // CATÁLOGO Y EXPORTACIÓN DE REPORTES (CU27)
   // ==========================================
   getCatalogoReportes(): Observable<ReporteCatalogoItem[]> {
-    return this.http.get<ReporteCatalogoItem[]>(`${this.baseUrl}/reportes/catalogo`).pipe(
-      catchError(() => {
-        return of(this.getMockCatalogoReportes());
-      })
+    return this.http.get<any[]>(`${this.baseUrl}/reportes/catalogo`).pipe(
+      map((items) =>
+        (items || []).map((item) => ({
+          ...item,
+          titulo: item.titulo || item.nombre || item.codigo,
+          destinatario: item.destinatario || item.modulo_origen || 'FCEE - UAGRM',
+          periodicidad: item.periodicidad || item.frecuencia_sugerida || 'Bajo Demanda',
+          icono: item.icono || 'bi-file-earmark-bar-graph',
+          formatos: item.formatos || item.formatos_disponibles || ['PDF', 'EXCEL'],
+        })),
+      ),
     );
+  }
+
+  private buildReportePayload(dto: FiltroReporteDto, formato: 'EXCEL' | 'PDF') {
+    const payload: Record<string, any> = {
+      codigo_reporte: dto.codigo_reporte || dto.tipo_reporte,
+      formato,
+    };
+    if (dto.id_sala !== null && dto.id_sala !== undefined && String(dto.id_sala) !== '') {
+      payload['id_sala'] = Number(dto.id_sala);
+    }
+    if (dto.fecha_inicio) payload['fecha_inicio'] = dto.fecha_inicio;
+    if (dto.fecha_fin) payload['fecha_fin'] = dto.fecha_fin;
+    return payload;
   }
 
   exportarExcel(dto: FiltroReporteDto): Observable<Blob> {
-    return this.http.post(`${this.baseUrl}/reportes/exportar/excel`, dto, {
+    const payload = this.buildReportePayload(dto, 'EXCEL');
+    return this.http.post(`${this.baseUrl}/reportes/exportar/excel`, payload, {
       responseType: 'blob',
-    }).pipe(
-      catchError(() => {
-        // Generar un blob estructurado CSV / XLSX fallback si el backend no responde
-        const csvContent = this.generarCsvFallback(dto);
-        const blob = new Blob([csvContent], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8',
-        });
-        return of(blob);
-      })
+    });
+  }
+
+  getReportePdfData(dto: FiltroReporteDto): Observable<ReporteOficialResponse> {
+    const payload = this.buildReportePayload(dto, 'PDF');
+    return this.http.post<ReporteOficialResponse>(
+      `${this.baseUrl}/reportes/exportar/pdf-data`,
+      payload,
     );
   }
 
-  getReportePdfData(dto: FiltroReporteDto): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/reportes/exportar/pdf-data`, dto).pipe(
-      catchError(() => {
-        return of(this.getMockReportePdfData(dto));
-      })
+  // ==========================================
+  // CONSTRUCTOR DINÁMICO DE REPORTES (CU27)
+  // ==========================================
+  getEsquemaDinamico(): Observable<EsquemaTablaDinamica[]> {
+    return this.http.get<EsquemaTablaDinamica[]>(
+      `${this.baseUrl}/reportes/esquema-dinamico`,
+    );
+  }
+
+  private buildDinamicoPayload(dto: FiltroReporteDinamicoDto) {
+    const payload: Record<string, any> = {
+      tabla: dto.tabla,
+      atributos: dto.atributos,
+    };
+    if (dto.titulo_personalizado?.trim()) {
+      payload['titulo_personalizado'] = dto.titulo_personalizado.trim();
+    }
+    if (dto.fecha_inicio) payload['fecha_inicio'] = dto.fecha_inicio;
+    if (dto.fecha_fin) payload['fecha_fin'] = dto.fecha_fin;
+    if (dto.id_sala !== null && dto.id_sala !== undefined && String(dto.id_sala) !== '') {
+      payload['id_sala'] = Number(dto.id_sala);
+    }
+    if (dto.estado) payload['estado'] = dto.estado;
+    if (dto.tipo) payload['tipo'] = dto.tipo;
+    if (dto.busqueda?.trim()) payload['busqueda'] = dto.busqueda.trim();
+    if (dto.orden_campo) payload['orden_campo'] = dto.orden_campo;
+    if (dto.orden_dir) payload['orden_dir'] = dto.orden_dir;
+    if (dto.limite) payload['limite'] = Number(dto.limite);
+    return payload;
+  }
+
+  consultarReporteDinamico(
+    dto: FiltroReporteDinamicoDto,
+  ): Observable<ReporteOficialResponse> {
+    return this.http.post<ReporteOficialResponse>(
+      `${this.baseUrl}/reportes/dinamico/consultar`,
+      this.buildDinamicoPayload(dto),
+    );
+  }
+
+  exportarExcelDinamico(dto: FiltroReporteDinamicoDto): Observable<Blob> {
+    return this.http.post(
+      `${this.baseUrl}/reportes/dinamico/excel`,
+      this.buildDinamicoPayload(dto),
+      { responseType: 'blob' },
+    );
+  }
+
+  getPdfDinamico(
+    dto: FiltroReporteDinamicoDto,
+  ): Observable<ReporteOficialResponse> {
+    return this.http.post<ReporteOficialResponse>(
+      `${this.baseUrl}/reportes/dinamico/pdf-data`,
+      this.buildDinamicoPayload(dto),
     );
   }
 
@@ -343,7 +475,8 @@ export class AnaliticaService {
   // INFERENCIA Y PREDICTIVO (CU26)
   // ==========================================
   predecirDemanda(dto: PrediccionDemandaDto): Observable<PrediccionDemandaResponse> {
-    return this.http.post<PrediccionDemandaResponse>(`${this.baseUrl}/predictivo/demanda`, dto).pipe(
+    return this.http.post<any>(`${this.baseUrl}/predictivo/demanda`, dto).pipe(
+      map((res) => this.normalizarPrediccionBackend(res, dto)),
       catchError(() => {
         return of(this.calcularPrediccionDemandaFallback(dto));
       })
@@ -351,11 +484,135 @@ export class AnaliticaService {
   }
 
   simularColas(dto: SimuladorColasDto): Observable<SimuladorColasResponse> {
-    return this.http.post<SimuladorColasResponse>(`${this.baseUrl}/predictivo/colas-mmc`, dto).pipe(
+    const payload = {
+      lambda_llegadas: Number(dto.lambda),
+      mu_servicio: Number(dto.mu),
+      c_servidores: Math.max(1, Math.floor(Number(dto.c))),
+      tolerancia_espera_min: Number(dto.tolerancia_min ?? 5),
+    };
+    return this.http.post<any>(`${this.baseUrl}/predictivo/colas-mmc`, payload).pipe(
+      map((res) => this.normalizarColasBackend(res, dto)),
       catchError(() => {
         return of(this.calcularModeloColasMmc(dto));
       })
     );
+  }
+
+  private normalizarPrediccionBackend(res: any, dto: PrediccionDemandaDto): PrediccionDemandaResponse {
+    const rawCurva: any[] = Array.isArray(res?.curva_horaria)
+      ? res.curva_horaria
+      : Array.isArray(res?.proyecciones)
+        ? res.proyecciones
+        : [];
+
+    const aforoTotal = Number(
+      res?.aforo_total ??
+      res?.capacidad_sala ??
+      res?.proyecciones?.[0]?.aforo_maximo ??
+      24
+    );
+
+    const horaPicoRaw = res?.hora_pico_formato ?? res?.hora_pico ?? res?.hora_pico_maximo;
+    const horaPicoStr =
+      typeof horaPicoRaw === 'number'
+        ? `${String(horaPicoRaw).padStart(2, '0')}:00`
+        : typeof horaPicoRaw === 'string' && /^\d+$/.test(horaPicoRaw)
+          ? `${horaPicoRaw.padStart(2, '0')}:00`
+          : String(horaPicoRaw || '10:00');
+
+    const curva: PrediccionDemandaHoraria[] = rawCurva.map((item) => {
+      const horaRaw = item.hora_formato ?? item.hora;
+      const horaStr =
+        typeof horaRaw === 'number'
+          ? `${String(horaRaw).padStart(2, '0')}:00`
+          : String(item.franja || horaRaw || '07:00').split(' - ')[0];
+      const demanda = Number(item.demanda_proyectada ?? item.demanda_esperada ?? item.demanda_estimada ?? 0);
+      const aforo = Number(item.aforo_sala ?? item.aforo_maximo ?? aforoTotal);
+      const pct = Number(item.porcentaje_saturacion ?? item.ocupacion_porcentaje ?? (aforo > 0 ? Math.round((demanda / aforo) * 1000) / 10 : 0));
+      return {
+        hora: horaStr,
+        demanda_proyectada: demanda,
+        aforo_sala: aforo,
+        porcentaje_saturacion: pct,
+        es_hora_pico: Boolean(item.es_hora_pico) || horaStr === horaPicoStr.slice(0, 5) || pct >= 85,
+      };
+    });
+
+    const maxCurvaPct = curva.reduce((max, p) => Math.max(max, p.porcentaje_saturacion), 0);
+    const pctMax = Number(
+      res?.porcentaje_max_saturacion ??
+      res?.saturacion_maxima_porcentaje ??
+      res?.tasa_ocupacion_proyectada ??
+      maxCurvaPct
+    );
+
+    const riesgoRaw = String(res?.nivel_saturacion ?? res?.nivel_riesgo_saturacion ?? '').toUpperCase();
+    let nivelSaturacion: 'BAJO' | 'MODERADO' | 'CRITICO' = 'BAJO';
+    if (riesgoRaw === 'CRITICO' || pctMax >= 85) {
+      nivelSaturacion = 'CRITICO';
+    } else if (riesgoRaw === 'ALTO' || riesgoRaw === 'MODERADO' || riesgoRaw === 'MEDIO' || pctMax >= 60) {
+      nivelSaturacion = 'MODERADO';
+    }
+
+    const recomendacion =
+      res?.recomendacion_operativa ||
+      res?.recomendacion ||
+      (Array.isArray(res?.recomendaciones_operativas) ? res.recomendaciones_operativas[0] : '') ||
+      `Predicción generada para la sala con capacidad de ${aforoTotal} puestos.`;
+
+    return {
+      sala_id: Number(res?.sala_id ?? res?.id_sala ?? dto.id_sala),
+      sala_nombre: res?.sala_nombre || '',
+      codigo_sala: res?.codigo_sala || '',
+      aforo_total: aforoTotal,
+      fecha: res?.fecha || dto.fecha,
+      nivel_saturacion: nivelSaturacion,
+      hora_pico: horaPicoStr,
+      porcentaje_max_saturacion: Math.round(pctMax * 10) / 10,
+      curva_horaria: curva,
+      recomendacion_operativa: recomendacion,
+    };
+  }
+
+  private normalizarColasBackend(res: any, dto: SimuladorColasDto): SimuladorColasResponse {
+    const lambda = Number(res?.lambda_llegadas ?? res?.lambda ?? dto.lambda);
+    const mu = Number(res?.mu_servicio ?? res?.mu ?? dto.mu);
+    const c = Number(res?.c_servidores ?? res?.c ?? dto.c);
+    const rho = Number(res?.factor_utilizacion_rho ?? res?.rho ?? lambda / (c * mu));
+    const rhoPct = Number(res?.porcentaje_utilizacion ?? Math.round(rho * 1000) / 10);
+    const wqMin = Number(res?.wq_minutos_espera_cola ?? res?.tiempo_espera_cola_minutos ?? res?.wq_min ?? 0);
+    const lq = Number(res?.lq_estudiantes_en_cola ?? res?.longitud_cola_estudiantes ?? res?.lq ?? 0);
+    const pc = Number(res?.prob_espera_erlang_c ?? res?.pc ?? 0);
+    const p0 = Number(res?.p0_sistema_vacio ?? res?.prob_sistema_vacio_p0 ?? res?.p0 ?? 0);
+    const ls = Number(res?.l_estudiantes_en_sistema ?? res?.numero_medio_sistema_l ?? res?.ls ?? 0);
+    const wsMin = Number(res?.w_minutos_tiempo_total ?? res?.tiempo_total_sistema_minutos ?? res?.ws_min ?? 0);
+    const probExc = Number(res?.prob_espera_exceda_tolerancia ?? res?.prob_esperar_mas_de_tolerancia ?? 0);
+    const optimo = Number(res?.servidores_minimos_recomendados ?? res?.c_optimo_recomendado ?? res?.puestos_optimos_recomendados ?? c);
+
+    let estadoSistema: 'ESTABLE' | 'SATURADO_COLAPSO' | 'OPTIMO' = 'ESTABLE';
+    if (rho >= 1.0 || res?.nivel_saturacion === 'SATURADO' || res?.estado_sistema === 'SATURADO') {
+      estadoSistema = 'SATURADO_COLAPSO';
+    } else if (rho <= 0.8 && wqMin <= 5) {
+      estadoSistema = 'OPTIMO';
+    }
+
+    return {
+      lambda,
+      mu,
+      c,
+      rho: Math.round(rho * 100) / 100,
+      rho_porcentaje: rhoPct,
+      p0: Math.round(p0 * 1000) / 1000,
+      pc: Math.round(pc * 1000) / 1000,
+      lq: Math.round(lq * 100) / 100,
+      wq_min: Math.round(wqMin * 10) / 10,
+      ls: Math.round(ls * 100) / 100,
+      ws_min: Math.round(wsMin * 10) / 10,
+      prob_espera_excedida: Math.round(probExc * 1000) / 1000,
+      puestos_optimos_recomendados: optimo,
+      estado_sistema: estadoSistema,
+      mensaje_recomendacion: res?.recomendacion || res?.recomendacion_puestos || '',
+    };
   }
 
   // ==========================================
@@ -488,7 +745,7 @@ export class AnaliticaService {
 
     if (rho <= 0.80 && wq_min <= 5) {
       estado_sistema = 'OPTIMO';
-      mensaje_recomendacion = `Dimensionamiento Óptimo: La configuración de ${c} puestos mantiene la utilización en ${rho_porcentaje}% (&lt; 80%) y la espera media en ${wq_min} min (&lt; 5 min), cumpliendo los estándares de calidad del CITEF.`;
+      mensaje_recomendacion = `Dimensionamiento Óptimo: La configuración de ${c} puestos mantiene la utilización en ${rho_porcentaje}% (< 80%) y la espera media en ${wq_min} min (< 5 min), cumpliendo los estándares de calidad del CITEF.`;
     } else {
       estado_sistema = 'ESTABLE';
       mensaje_recomendacion = `Atención: Utilización en ${rho_porcentaje}% con espera media de ${wq_min} min. Para garantizar fluidez y tiempo de espera menor a 5 minutos, se recomienda ajustar la sala a ${optimoC} computadoras activas.`;
