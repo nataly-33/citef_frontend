@@ -49,7 +49,7 @@
         [class.active]="activeTab() === 'auditoria'"
         (click)="setTab('auditoria')"
       >
-        📜 CU4: Bitácora de Auditoría
+        <i class="bi bi-clock-history me-1"></i> CU4: Bitácora
       </button>
     </div>
 
@@ -260,7 +260,7 @@
               </td>
             </tr>
             <tr *ngIf="listaAuditoria().length === 0">
-              <td colspan="7" class="empty-state">No hay registros de auditoría</td>
+              <td colspan="7" class="empty-state">No hay registros en la bitácora</td>
             </tr>
           </tbody>
         </table>

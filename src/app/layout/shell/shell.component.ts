@@ -100,7 +100,7 @@ export class ShellComponent implements OnInit {
     if (this.authService.hasPermission('SEG_AUDITORIA_VER')) {
       itemsSeguridad.push({
         ruta: '/admin/auditoria',
-        texto: 'Auditoría',
+        texto: 'Bitácora',
         icono: 'bi-clock-history',
       });
     }

@@ -104,7 +104,7 @@ export class DashboardComponent implements OnInit {
       })
       .subscribe({
         next: (res) => this.listaAuditoria.set(res.items),
-        error: (err) => this.showError('Error al consultar la bitácora de auditoría'),
+        error: (err) => this.showError('Error al consultar la bitácora'),
       });
   }
 
